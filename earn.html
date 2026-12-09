@@ -3,10 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://api.coingecko.com" crossorigin>
+<link rel="prefetch" href="index.html">
+<link rel="prefetch" href="landing.html">
+<link rel="prefetch" href="markets.html">
+<link rel="prefetch" href="wallet.html">
+<link rel="prefetch" href="alerts.html">
+<link rel="prefetch" href="reports.html">
+<link rel="prefetch" href="futures.html">
 <title>Earn — Garland Exchange</title>
 <meta name="description" content="Garland Exchange Earn — demo staking with pretend funds. Stake AU-allowed coins, earn simulated rewards. Demo only.">
 <style>
-:root{--bg:#0b0e11;--panel:#1e2329;--panel2:#181a20;--panel3:#2b3139;--line:#2b3139;--text:#eaecef;--muted:#848e9c;--muted2:#5e6673;--green:#0ecb81;--red:#f6465d;--yellow:#f0b90b}
+:root{--bg:#0b0e11;--panel:#1e2329;--panel2:#181a20;--panel3:#2b3139;--line:#2b3139;--text:#eaecef;--muted:#9aa5b1;--muted2:#8a94a0;--green:#0ecb81;--red:#f6465d;--yellow:#f0b90b}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
 a{color:var(--yellow);text-decoration:none}
@@ -14,7 +22,7 @@ button{font-family:inherit;cursor:pointer}
 .nav{background:var(--panel2);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 .nav-in{max-width:1100px;margin:auto;padding:0 16px;height:56px;display:flex;gap:22px;align-items:center}
 .logo{font-size:20px;font-weight:900;color:var(--yellow);white-space:nowrap}.logo span{color:var(--text)}
-.nav-links{display:flex;gap:18px;font-weight:600}.nav-links a{color:var(--muted)}.nav-links a:hover,.nav-links a.on{color:var(--text)}
+.nav-links{display:flex;gap:14px;font-weight:600;flex-wrap:wrap}.nav-links a{color:var(--muted)}.nav-links a:hover,.nav-links a.on{color:var(--text)}
 .nav-right{margin-left:auto;display:flex;gap:10px;align-items:center}
 .demo-pill{font-size:11px;font-weight:700;color:#c8a415;border:1px solid #4a3d08;background:#211b05;padding:4px 9px;border-radius:4px}
 .nav-right button{background:var(--panel3);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:13px}
@@ -42,7 +50,7 @@ tr.row{cursor:pointer}tr.row:hover{background:#2a2f38}
 .msg{padding:9px 11px;border-radius:6px;background:#0d2b1f;border:1px solid #14532d;color:#6ee7a8;font-size:13px;margin:12px 0;display:none}
 .msg.err{background:#2b1418;border-color:#5c232b;color:#ffb3ba}
 footer{max-width:1100px;margin:0 auto;padding:0 16px 28px;color:var(--muted2);font-size:12px;line-height:1.6}
-[data-theme="light"]{--bg:#f5f6f8;--panel:#fff;--panel2:#f0f2f5;--panel3:#e4e7eb;--line:#dfe3e8;--text:#1e2329;--muted:#5e6673}
+[data-theme="light"]{--bg:#f5f6f8;--panel:#fff;--panel2:#f0f2f5;--panel3:#e4e7eb;--line:#dfe3e8;--text:#1e2329;--muted:#4a5568}
 [data-theme="light"] .nav{background:#fff}
 [data-theme="light"] tr.row:hover{background:#eef1f4}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -51,19 +59,42 @@ footer{max-width:1100px;margin:0 auto;padding:0 16px 28px;color:var(--muted2);fo
 .live-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:800;color:#0ecb81;border:1px solid #14532d;background:#0d2b1f;padding:4px 9px;border-radius:4px;white-space:nowrap}
 .live-clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:11px;font-weight:700}
 .flash-up{animation:flashUp .7s ease}.flash-down{animation:flashDown .7s ease}
-@keyframes flashUp{from{background:rgba(14,203,129,.28)}to{background:transparent}}
-@keyframes flashDown{from{background:rgba(246,70,93,.28)}to{background:transparent}}
+@keyframes flashUp{from{background:rgba(14,203,129,.16)}to{background:transparent}}
+@keyframes flashDown{from{background:rgba(246,70,93,.16)}to{background:transparent}}
 .live-strip{background:#0b0e11;border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap}
 .live-strip-in{display:inline-block;padding:6px 0;animation:stripScroll 45s linear infinite;font-size:12px}
 @keyframes stripScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .live-strip span{margin-right:28px;font-variant-numeric:tabular-nums}
 .wrap{animation:fadeUp .45s ease both}
+
+/* ---- typography polish (Garland "easy to see, fancy") ---- */
+body{font-family:"Inter","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.55;letter-spacing:-.01em}
+h1{letter-spacing:-.02em;line-height:1.15}
+h2,h3{letter-spacing:-.01em}
+.num,.pair-price,.pair,.stat b,.live-clock{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.pair{font-size:22px !important}
+.pair-price{font-size:30px !important;line-height:1.1;font-weight:800}
+.tick-stat{font-size:13px !important}
+.tick-stat b{font-size:15px !important}
+.stat b{font-size:24px !important}
+.note{font-size:13px !important;line-height:1.6}
+th{font-size:12px !important}
+td{font-size:14px !important}
+.up{color:#14d68a !important}.down{color:#ff5c73 !important}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:2px;border-radius:4px}
+@media(max-width:640px){
+  body{font-size:15px}
+  button,.ghost,.cta,input,select{min-height:44px}
+  .pair-price{font-size:26px !important}
+  .stat b{font-size:22px !important}
+  h1{font-size:28px !important}
+}
 </style>
 </head>
 <body>
 <header class="nav"><div class="nav-in">
   <div class="logo"><a href="index.html" style="color:inherit">◈ GARLAND<span> EXCHANGE</span></a> <span style="font-size:11px;color:var(--green);letter-spacing:.08em">· AUSSIE · AUD</span></div>
-  <nav class="nav-links"><a href="index.html">Trade</a><a href="markets.html">Markets</a><a href="futures.html">Futures</a><a href="earn.html" class="on">Earn</a><a href="wallet.html">Wallet</a></nav>
+  <nav class="nav-links"><a href="index.html">Trade</a><a href="markets.html">Markets</a><a href="wallet.html">Wallet</a><a href="alerts.html">Alerts</a><a href="earn.html" class="on">Earn</a><a href="reports.html">Tax & Reports</a><a href="futures.html">Futures</a></nav>
   <div class="nav-right"><span class="demo-pill">DEMO · VIRTUAL FUNDS</span><button id="themeBtn" title="Toggle light / dark (T)">◐ Theme</button></div>
 </div></header>
 <div class="wrap">
@@ -103,7 +134,7 @@ const DEMO=[['bitcoin','Bitcoin','btc',73500],['ethereum','Ethereum','eth',2280]
 const ALLOWED_AU=['bitcoin','ethereum','solana','cardano','polkadot','near','tron','avalanche-2','chainlink','ripple','dogecoin','litecoin'];
 let coins=[], demoMode=false;
 function randn(){return (Math.random()+Math.random()+Math.random()-1.5)/1.5;}
-function volFor(id){if(id==='bitcoin')return 0.00035;if(id==='ethereum')return 0.00045;if(id==='tether'||id==='usd-coin')return 0.00004;if(['solana','ripple','binancecoin'].includes(id))return 0.0007;return 0.0011;}
+function volFor(id){if(id==='bitcoin')return 0.00018;if(id==='ethereum')return 0.00023;if(id==='tether'||id==='usd-coin')return 0.00002;if(['solana','ripple','binancecoin'].includes(id))return 0.00035;return 0.00055;} /* 1-second ticks: smaller per-tick move, smoother glide; CoinGecko anchor still every 45s */
 let live={}, prevP={};
 function initLive(){coins.forEach(c=>{const chg=c.price_change_percentage_24h||0;const open=c.current_price/(1+chg/100);live[c.id]={anchor:c.current_price,open24:open,high24:Math.max(c.current_price,open)*1.002,low24:Math.min(c.current_price,open)*0.998,vol24:c.total_volume||c.current_price*1000,supply:(c.market_cap&&c.current_price)?c.market_cap/c.current_price:0};prevP[c.id]=c.current_price;});}
 function tickPrices(){coins.forEach(c=>{const st=live[c.id];if(!st)return;prevP[c.id]=c.current_price;const drift=randn()*volFor(c.id)+(st.anchor-c.current_price)/c.current_price*0.03;const jump=Math.random()<0.02?randn()*0.0015:0;c.current_price=Math.max(c.current_price*(1+drift+jump),c.current_price*0.5);st.high24=Math.max(st.high24,c.current_price);st.low24=Math.min(st.low24,c.current_price);st.vol24+=c.current_price*(20+Math.random()*800);c.total_volume=st.vol24;if(st.supply)c.market_cap=st.supply*c.current_price;if(c.price_change_percentage_24h!=null)c.price_change_percentage_24h=(c.current_price-st.open24)/st.open24*100;});}
@@ -121,8 +152,13 @@ function demoCoins(){return DEMO.map(d=>({id:d[0],name:d[1],symbol:d[2],current_
 function coinById(id){return coins.find(c=>c.id===id);}
 function apyFor(id){return APY[id]||0;}
 function earned(s){const mins=(Date.now()-s.t)/60000;return s.qty*(apyFor(s.coin)/100)*(mins/525600);}
+/* ---- speed: cache CoinGecko data in sessionStorage (45s) so pages paint instantly from cache, then refresh in background ---- */
+function getCachedCoins(){try{const cc=JSON.parse(sessionStorage.getItem('garland_cg'));if(cc&&Date.now()-cc.t<45000&&Array.isArray(cc.m)&&cc.m.length)return cc.m;}catch(e){}return null;}
+function setCachedCoins(m){try{sessionStorage.setItem('garland_cg',JSON.stringify({t:Date.now(),m:m}));}catch(e){}}
 async function load(){
   $('status').textContent='Loading A$ prices…';
+  const _cached=getCachedCoins();
+  if(_cached){try{coins=_cached.filter(c=>ALLOWED_AU.includes(c.id));demoMode=false;initLive();render();$('status').textContent='● Live AUD (cached) • '+new Date().toLocaleTimeString('en-AU');}catch(e){}}
   try{const m=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=aud&order=market_cap_desc&per_page=30&page=1').then(r=>{if(!r.ok)throw new Error('busy');return r.json();});
     if(!Array.isArray(m)||!m.length)throw new Error('empty');coins=m.filter(c=>ALLOWED_AU.includes(c.id));demoMode=false;initLive();$('status').textContent='● Live AUD • '+new Date().toLocaleTimeString('en-AU');}
   catch(e){coins=demoCoins();demoMode=true;initLive();$('status').textContent='● Demo A$ prices — live feed busy.';}
@@ -166,7 +202,7 @@ $('stakeBtn').onclick=stake;$('stakeCoin').onchange=updateAvail;
 (function(){const root=document.documentElement;try{const s=localStorage.getItem('garland_theme');if(s)root.setAttribute('data-theme',s);}catch(e){}
 $('themeBtn').onclick=()=>{const n=root.getAttribute('data-theme')==='light'?'dark':'light';root.setAttribute('data-theme',n);try{localStorage.setItem('garland_theme',n);}catch(e){}};
 document.addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'))return;if(e.key.toLowerCase()==='t')$('themeBtn').click();});})();
-load();setInterval(load,45000);setInterval(()=>{tickPrices();render();updateStrip();$('status').textContent=(demoMode?'● LIVE · demo A$ prices • ':'● LIVE AUD • ')+new Date().toLocaleTimeString('en-AU');},2500);setInterval(updateClock,1000);updateClock();
+load();setInterval(load,45000);setInterval(()=>{tickPrices();render();updateStrip();$('status').textContent=(demoMode?'● LIVE · demo A$ prices • ':'● LIVE AUD • ')+new Date().toLocaleTimeString('en-AU');},1000);setInterval(updateClock,1000);updateClock();
 </script>
 </body>
 </html>

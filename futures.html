@@ -3,10 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://api.coingecko.com" crossorigin>
+<link rel="prefetch" href="index.html">
+<link rel="prefetch" href="landing.html">
+<link rel="prefetch" href="markets.html">
+<link rel="prefetch" href="wallet.html">
+<link rel="prefetch" href="alerts.html">
+<link rel="prefetch" href="earn.html">
+<link rel="prefetch" href="reports.html">
 <title>Futures — Garland Exchange</title>
 <meta name="description" content="Futures are not available on Garland Exchange — AU-allowed spot trading only. Demo only.">
 <style>
-:root{--bg:#0b0e11;--panel:#1e2329;--panel2:#181a20;--panel3:#2b3139;--line:#2b3139;--text:#eaecef;--muted:#848e9c;--muted2:#5e6673;--green:#0ecb81;--red:#f6465d;--yellow:#f0b90b}
+:root{--bg:#0b0e11;--panel:#1e2329;--panel2:#181a20;--panel3:#2b3139;--line:#2b3139;--text:#eaecef;--muted:#9aa5b1;--muted2:#8a94a0;--green:#0ecb81;--red:#f6465d;--yellow:#f0b90b}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
 a{color:var(--yellow);text-decoration:none}
@@ -14,7 +22,7 @@ button{font-family:inherit;cursor:pointer}
 .nav{background:var(--panel2);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 .nav-in{max-width:900px;margin:auto;padding:0 16px;height:56px;display:flex;gap:22px;align-items:center}
 .logo{font-size:20px;font-weight:900;color:var(--yellow);white-space:nowrap}.logo span{color:var(--text)}
-.nav-links{display:flex;gap:18px;font-weight:600}.nav-links a{color:var(--muted)}.nav-links a:hover,.nav-links a.on{color:var(--text)}
+.nav-links{display:flex;gap:14px;font-weight:600;flex-wrap:wrap}.nav-links a{color:var(--muted)}.nav-links a:hover,.nav-links a.on{color:var(--text)}
 .nav-right{margin-left:auto;display:flex;gap:10px;align-items:center}
 .demo-pill{font-size:11px;font-weight:700;color:#c8a415;border:1px solid #4a3d08;background:#211b05;padding:4px 9px;border-radius:4px}
 .nav-right button{background:var(--panel3);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:13px}
@@ -27,15 +35,38 @@ ul{line-height:1.9;color:var(--text)}
 .cta.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
 .note{color:var(--muted);font-size:12px;line-height:1.6}
 footer{max-width:900px;margin:0 auto;padding:0 16px 28px;color:var(--muted2);font-size:12px;line-height:1.6}
-[data-theme="light"]{--bg:#f5f6f8;--panel:#fff;--panel2:#f0f2f5;--panel3:#e4e7eb;--line:#dfe3e8;--text:#1e2329;--muted:#5e6673}
+[data-theme="light"]{--bg:#f5f6f8;--panel:#fff;--panel2:#f0f2f5;--panel3:#e4e7eb;--line:#dfe3e8;--text:#1e2329;--muted:#4a5568}
 [data-theme="light"] .nav{background:#fff}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---- typography polish (Garland "easy to see, fancy") ---- */
+body{font-family:"Inter","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.55;letter-spacing:-.01em}
+h1{letter-spacing:-.02em;line-height:1.15}
+h2,h3{letter-spacing:-.01em}
+.num,.pair-price,.pair,.stat b,.live-clock{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.pair{font-size:22px !important}
+.pair-price{font-size:30px !important;line-height:1.1;font-weight:800}
+.tick-stat{font-size:13px !important}
+.tick-stat b{font-size:15px !important}
+.stat b{font-size:24px !important}
+.note{font-size:13px !important;line-height:1.6}
+th{font-size:12px !important}
+td{font-size:14px !important}
+.up{color:#14d68a !important}.down{color:#ff5c73 !important}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:2px;border-radius:4px}
+@media(max-width:640px){
+  body{font-size:15px}
+  button,.ghost,.cta,input,select{min-height:44px}
+  .pair-price{font-size:26px !important}
+  .stat b{font-size:22px !important}
+  h1{font-size:28px !important}
+}
 </style>
 </head>
 <body>
 <header class="nav"><div class="nav-in">
   <div class="logo"><a href="index.html" style="color:inherit">◈ GARLAND<span> EXCHANGE</span></a> <span style="font-size:11px;color:var(--green);letter-spacing:.08em">· AUSSIE · AUD</span></div>
-  <nav class="nav-links"><a href="index.html">Trade</a><a href="markets.html">Markets</a><a href="futures.html" class="on">Futures</a><a href="earn.html">Earn</a><a href="wallet.html">Wallet</a></nav>
+  <nav class="nav-links"><a href="index.html">Trade</a><a href="markets.html">Markets</a><a href="wallet.html">Wallet</a><a href="alerts.html">Alerts</a><a href="earn.html">Earn</a><a href="reports.html">Tax & Reports</a><a href="futures.html" class="on">Futures</a></nav>
   <div class="nav-right"><span class="demo-pill">DEMO · VIRTUAL FUNDS</span><button id="themeBtn" title="Toggle light / dark (T)">◐ Theme</button></div>
 </div></header>
 <div class="wrap"><div class="card">
@@ -52,6 +83,13 @@ footer{max-width:900px;margin:0 auto;padding:0 16px 28px;color:var(--muted2);fon
     <a class="cta ghost" href="markets.html">Browse Markets</a>
     <a class="cta ghost" href="earn.html">Earn instead →</a>
   </p>
+  <h2 style="margin-top:22px">How a real Garland Exchange would hold your money</h2>
+  <ul>
+    <li><b>Proof of reserves:</b> customer crypto held 1:1 and provable by a third-party attestation — your coins are yours, not lent out or rehypothecated.</li>
+    <li><b>Custody:</b> most customer crypto in cold storage with a regulated custodian, only small capped hot wallets for day-to-day withdrawals.</li>
+    <li><b>Segregated AUD:</b> customer dollars in segregated trust / client-money accounts, reconciled daily, separate from company money.</li>
+    <li><b>Withdrawals:</b> AUD out via PayID / Osko or BSB bank transfer, crypto out to your own address — with fees shown upfront. Try the demo flow on the <a href="wallet.html">Wallet page</a>.</li>
+  </ul>
   <p class="note">Demo only — no real money, no real trading. If a buyer later plugs in a licensed, compliant backend for a jurisdiction where futures are permitted, they can add a futures module then. This template deliberately ships without one.</p>
 </div></div>
 <footer><b>Garland Exchange — Aussie demo template.</b> Spot trading only · AU-allowed pairs only · All prices in AUD.</footer>

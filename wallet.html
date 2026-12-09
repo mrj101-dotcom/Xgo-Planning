@@ -3,10 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://api.coingecko.com" crossorigin>
+<link rel="prefetch" href="index.html">
+<link rel="prefetch" href="landing.html">
+<link rel="prefetch" href="markets.html">
+<link rel="prefetch" href="alerts.html">
+<link rel="prefetch" href="earn.html">
+<link rel="prefetch" href="reports.html">
+<link rel="prefetch" href="futures.html">
 <title>Wallet — Garland Exchange</title>
 <meta name="description" content="Garland Exchange wallets — demo AUD and coin wallets. Click a wallet for its detail. Demo only.">
 <style>
-:root{--bg:#0b0e11;--panel:#1e2329;--panel2:#181a20;--panel3:#2b3139;--line:#2b3139;--text:#eaecef;--muted:#848e9c;--muted2:#5e6673;--green:#0ecb81;--red:#f6465d;--yellow:#f0b90b}
+:root{--bg:#0b0e11;--panel:#1e2329;--panel2:#181a20;--panel3:#2b3139;--line:#2b3139;--text:#eaecef;--muted:#9aa5b1;--muted2:#8a94a0;--green:#0ecb81;--red:#f6465d;--yellow:#f0b90b}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
 a{color:var(--yellow);text-decoration:none}
@@ -14,7 +22,7 @@ button{font-family:inherit;cursor:pointer}
 .nav{background:var(--panel2);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 .nav-in{max-width:1100px;margin:auto;padding:0 16px;height:56px;display:flex;gap:22px;align-items:center}
 .logo{font-size:20px;font-weight:900;color:var(--yellow);white-space:nowrap}.logo span{color:var(--text)}
-.nav-links{display:flex;gap:18px;font-weight:600}.nav-links a{color:var(--muted)}.nav-links a:hover,.nav-links a.on{color:var(--text)}
+.nav-links{display:flex;gap:14px;font-weight:600;flex-wrap:wrap}.nav-links a{color:var(--muted)}.nav-links a:hover,.nav-links a.on{color:var(--text)}
 .nav-right{margin-left:auto;display:flex;gap:10px;align-items:center}
 .demo-pill{font-size:11px;font-weight:700;color:#c8a415;border:1px solid #4a3d08;background:#211b05;padding:4px 9px;border-radius:4px}
 .nav-right button{background:var(--panel3);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:13px}
@@ -47,7 +55,7 @@ tr.row{cursor:pointer}tr.row:hover{background:#2a2f38}
 .msg.err{background:#2b1418;border-color:#5c232b;color:#ffb3ba}
 .card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
 footer{max-width:1100px;margin:0 auto;padding:0 16px 28px;color:var(--muted2);font-size:12px;line-height:1.6}
-[data-theme="light"]{--bg:#f5f6f8;--panel:#fff;--panel2:#f0f2f5;--panel3:#e4e7eb;--line:#dfe3e8;--text:#1e2329;--muted:#5e6673}
+[data-theme="light"]{--bg:#f5f6f8;--panel:#fff;--panel2:#f0f2f5;--panel3:#e4e7eb;--line:#dfe3e8;--text:#1e2329;--muted:#4a5568}
 [data-theme="light"] .nav{background:#fff}
 [data-theme="light"] tr.row:hover{background:#eef1f4}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -56,19 +64,50 @@ footer{max-width:1100px;margin:0 auto;padding:0 16px 28px;color:var(--muted2);fo
 .live-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:800;color:#0ecb81;border:1px solid #14532d;background:#0d2b1f;padding:4px 9px;border-radius:4px;white-space:nowrap}
 .live-clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:11px;font-weight:700}
 .flash-up{animation:flashUp .7s ease}.flash-down{animation:flashDown .7s ease}
-@keyframes flashUp{from{background:rgba(14,203,129,.28)}to{background:transparent}}
-@keyframes flashDown{from{background:rgba(246,70,93,.28)}to{background:transparent}}
+@keyframes flashUp{from{background:rgba(14,203,129,.16)}to{background:transparent}}
+@keyframes flashDown{from{background:rgba(246,70,93,.16)}to{background:transparent}}
 .live-strip{background:#0b0e11;border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap}
 .live-strip-in{display:inline-block;padding:6px 0;animation:stripScroll 45s linear infinite;font-size:12px}
 @keyframes stripScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .live-strip span{margin-right:28px;font-variant-numeric:tabular-nums}
+.wd-tabs{display:flex;gap:4px;margin-bottom:10px}
+.wd-tabs button{flex:1;padding:9px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:800;font-size:13px}
+.wd-tabs button.on{background:var(--panel3);color:var(--yellow);border-color:#474d57}
+.wd-row{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #232932;font-size:13px;align-items:center;flex-wrap:wrap}
+.wd-status{font-weight:800;font-size:11px;padding:3px 8px;border-radius:4px}
+.wd-status.pending{background:rgba(240,185,11,.15);color:var(--yellow)}
+.wd-status.completed{background:rgba(14,203,129,.15);color:var(--green)}
+.wd-status.cancelled{background:rgba(246,70,93,.15);color:var(--red)}
 .wrap{animation:fadeUp .45s ease both}
+
+/* ---- typography polish (Garland "easy to see, fancy") ---- */
+body{font-family:"Inter","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.55;letter-spacing:-.01em}
+h1{letter-spacing:-.02em;line-height:1.15}
+h2,h3{letter-spacing:-.01em}
+.num,.pair-price,.pair,.stat b,.live-clock{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.pair{font-size:22px !important}
+.pair-price{font-size:30px !important;line-height:1.1;font-weight:800}
+.tick-stat{font-size:13px !important}
+.tick-stat b{font-size:15px !important}
+.stat b{font-size:24px !important}
+.note{font-size:13px !important;line-height:1.6}
+th{font-size:12px !important}
+td{font-size:14px !important}
+.up{color:#14d68a !important}.down{color:#ff5c73 !important}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:2px;border-radius:4px}
+@media(max-width:640px){
+  body{font-size:15px}
+  button,.ghost,.cta,input,select{min-height:44px}
+  .pair-price{font-size:26px !important}
+  .stat b{font-size:22px !important}
+  h1{font-size:28px !important}
+}
 </style>
 </head>
 <body>
 <header class="nav"><div class="nav-in">
   <div class="logo"><a href="index.html" style="color:inherit">◈ GARLAND<span> EXCHANGE</span></a> <span style="font-size:11px;color:var(--green);letter-spacing:.08em">· AUSSIE · AUD</span></div>
-  <nav class="nav-links"><a href="index.html">Trade</a><a href="markets.html">Markets</a><a href="futures.html">Futures</a><a href="earn.html">Earn</a><a href="wallet.html" class="on">Wallet</a></nav>
+  <nav class="nav-links"><a href="index.html">Trade</a><a href="markets.html">Markets</a><a href="wallet.html" class="on">Wallet</a><a href="alerts.html">Alerts</a><a href="earn.html">Earn</a><a href="reports.html">Tax & Reports</a><a href="futures.html">Futures</a></nav>
   <div class="nav-right"><span class="demo-pill">DEMO · VIRTUAL FUNDS</span><button id="themeBtn" title="Toggle light / dark (T)">◐ Theme</button></div>
 </div></header>
 <div class="wrap" id="wrap">
@@ -79,6 +118,35 @@ footer{max-width:1100px;margin:0 auto;padding:0 16px 28px;color:var(--muted2);fo
     <p class="sub">Your demo wallets. Click any wallet to see its detail — balance, 24h change, recent transactions, and demo deposit / withdraw. <span class="live-badge"><span class="live-dot"></span>LIVE</span> <span class="live-clock" id="liveClock">--:--:--</span> · <span id="status">Loading A$ prices…</span></p>
     <div class="live-strip"><div class="live-strip-in" id="liveStrip"></div></div>
     <div class="summary" id="summary"></div>
+    <div class="card" id="withdrawCard">
+      <h2 style="margin-top:0">⬇ Withdraw — demo only, pretend money</h2>
+      <p class="note">Pull your money out of the demo, the way you would on a real exchange. <b>No real bank, no real crypto transfer, no real money moves.</b> Withdrawals go pending, then complete in a few seconds in this demo, and the balance updates immediately. Fees are shown upfront, and there is a <b>A$5,000 daily demo limit</b> per withdrawal type.</p>
+      <div class="wd-tabs"><button id="wdTabAud" class="on">AUD → bank (PayID / BSB)</button><button id="wdTabCrypto">Crypto → demo address</button></div>
+      <div id="wdAud">
+        <div class="field"><label for="wdAudAmt">Amount to withdraw (AUD)</label><input id="wdAudAmt" type="number" min="0" step="any" placeholder="e.g. 250"></div>
+        <div class="field"><label for="wdMethod">How would the money arrive? (demo — no real payment)</label><select id="wdMethod" style="width:100%;max-width:320px;padding:10px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--text)"><option value="PayID">PayID (email / mobile) — instant, Osko</option><option value="BSB">Bank transfer — BSB + account number</option></select></div>
+        <div class="field" id="wdPayidField"><label for="wdPayid">PayID (demo — use any email or mobile, e.g. joel@example.com)</label><input id="wdPayid" type="text" placeholder="joel@example.com"></div>
+        <div class="field" id="wdBsbField" style="display:none"><label for="wdBsb">BSB (demo)</label><input id="wdBsb" type="text" placeholder="e.g. 064-000"><label for="wdAcct" style="margin-top:8px">Account number (demo)</label><input id="wdAcct" type="text" placeholder="e.g. 12345678"></div>
+        <div class="field"><label for="wdBank">Bank name (demo)</label><input id="wdBank" type="text" placeholder="e.g. Commonwealth Bank"></div>
+        <p class="fee-line" id="wdAudFee" style="color:var(--muted);font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px">Fee: <b>A$0.00</b> — AUD withdrawals are free in this demo. &nbsp;•&nbsp; Daily demo limit: <b>A$5,000</b> (used today: <span id="wdAudUsed">A$0.00</span>).</p>
+        <p><button class="ghost primary" onclick="withdrawAUD()">Withdraw AUD (demo)</button> <span class="note" id="wdAudAvail"></span></p>
+      </div>
+      <div id="wdCrypto" style="display:none">
+        <div class="field"><label for="wdCoin">Coin</label><select id="wdCoin" style="width:100%;max-width:320px;padding:10px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--text)"></select></div>
+        <div class="field"><label for="wdCryptoAmt">Amount to withdraw (coins)</label><input id="wdCryptoAmt" type="number" min="0" step="any" placeholder="e.g. 0.01"></div>
+        <div class="field"><label for="wdAddr">Destination address (demo — NOT A REAL ADDRESS)</label><input id="wdAddr" type="text" placeholder="e.g. demo-1GarlandExternal0000000000" style="max-width:520px"></div>
+        <p class="fee-line" id="wdCryptoFee" style="color:var(--muted);font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px">Network fee: — (shown before you confirm; paid in the same coin, demo only).</p>
+        <p><button class="ghost primary" onclick="withdrawCrypto()">Withdraw crypto (demo)</button> <span class="note" id="wdCryptoAvail"></span></p>
+      </div>
+      <div class="msg" id="wdMsg"></div>
+      <h3 style="margin-bottom:4px">Your withdrawals</h3>
+      <div id="wdList"><p class="note">No withdrawals yet in this demo.</p></div>
+      <p><button class="ghost" onclick="downloadWithdrawCSV()">⬇ Download withdrawals (.csv)</button></p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">🏦 How AUD deposits &amp; withdrawals would work on a real Garland Exchange</h3>
+      <p class="note"><b>PayID / Osko:</b> instant AUD in and out using an email or mobile as your PayID — the fast way most Aussie exchanges move AUD. <b>Bank transfer (BSB + account):</b> slower, 1–2 business days, for larger amounts. On a real exchange, AUD would sit in <b>segregated trust / client-money accounts</b>, reconciled daily and separate from company money — never mixed. This demo has no bank connection, no PayID registration and no real payments; the fields above are a simulation only, so you can see the flow before any real backend exists.</p>
+    </div>
     <div class="controls">
       <input class="search" id="q" placeholder="Search wallet, e.g. BTC or AUD">
       <div class="seg"><button id="showAll" class="on">All wallets</button><button id="showBal">With balance only</button></div>
@@ -101,7 +169,7 @@ const ALLOWED_AU=['bitcoin','ethereum','solana','tether','usd-coin','ripple','bi
 const DEMO=[['bitcoin','Bitcoin','btc',73500,2.1],['ethereum','Ethereum','eth',2280,3.4],['solana','Solana','sol',92.5,-1.2],['tether','Tether','usdt',1.54,0],['ripple','XRP','xrp',1.22,1.5],['binancecoin','BNB','bnb',720,0.8],['dogecoin','Dogecoin','doge',0.21,-2],['cardano','Cardano','ada',0.52,1.1],['chainlink','Chainlink','link',35.2,4],['avalanche-2','Avalanche','avax',16.8,2.6],['polkadot','Polkadot','dot',3.85,-0.6],['litecoin','Litecoin','ltc',162,1.8],['uniswap','Uniswap','uni',8.9,2.2],['near','NEAR Protocol','near',3.4,-1.4],['morpho','Morpho','morpho',2.08,14.3],['memecore','MemeCore','m',0.97,16.1],['kaspa','Kaspa','kas',0.045,9.2],['tron','TRON','trx',0.44,1.8],['stellar','Stellar','xlm',0.38,2.9],['shiba-inu','Shiba Inu','shib',0.000018,-1.1],['hedera-hashgraph','Hedera','hbar',0.24,3.1],['bitcoin-cash','Bitcoin Cash','bch',295,2.2],['usd-coin','USD Coin','usdc',1.54,0]];
 let coins=[], demoMode=false, onlyBal=false;
 function randn(){return (Math.random()+Math.random()+Math.random()-1.5)/1.5;}
-function volFor(id){if(id==='bitcoin')return 0.00035;if(id==='ethereum')return 0.00045;if(id==='tether'||id==='usd-coin')return 0.00004;if(['solana','ripple','binancecoin'].includes(id))return 0.0007;return 0.0011;}
+function volFor(id){if(id==='bitcoin')return 0.00018;if(id==='ethereum')return 0.00023;if(id==='tether'||id==='usd-coin')return 0.00002;if(['solana','ripple','binancecoin'].includes(id))return 0.00035;return 0.00055;} /* 1-second ticks: smaller per-tick move, smoother glide; CoinGecko anchor still every 45s */
 let live={}, prevP={};
 function initLive(){coins.forEach(c=>{const chg=c.price_change_percentage_24h||0;const open=c.current_price/(1+chg/100);live[c.id]={anchor:c.current_price,open24:open,high24:Math.max(c.current_price,open)*1.002,low24:Math.min(c.current_price,open)*0.998,vol24:c.total_volume||c.current_price*1000,supply:(c.market_cap&&c.current_price)?c.market_cap/c.current_price:0};prevP[c.id]=c.current_price;});}
 function tickPrices(){coins.forEach(c=>{const st=live[c.id];if(!st)return;prevP[c.id]=c.current_price;const drift=randn()*volFor(c.id)+(st.anchor-c.current_price)/c.current_price*0.03;const jump=Math.random()<0.02?randn()*0.0015:0;c.current_price=Math.max(c.current_price*(1+drift+jump),c.current_price*0.5);st.high24=Math.max(st.high24,c.current_price);st.low24=Math.min(st.low24,c.current_price);st.vol24+=c.current_price*(20+Math.random()*800);c.total_volume=st.vol24;if(st.supply)c.market_cap=st.supply*c.current_price;if(c.price_change_percentage_24h!=null)c.price_change_percentage_24h=(c.current_price-st.open24)/st.open24*100;});}
@@ -116,8 +184,13 @@ function saveAcct(){localStorage.setItem(KEY,JSON.stringify(acct));}
 function demoCoins(){return DEMO.map(d=>({id:d[0],name:d[1],symbol:d[2],current_price:d[3],price_change_percentage_24h:d[4]}));}
 function coinById(id){return coins.find(c=>c.id===id);}
 function getCoin(){const p=new URLSearchParams(location.search).get('coin');if(!p)return null;if(p.toUpperCase()==='AUD')return {id:'AUD',name:'Australian Dollar',symbol:'aud',current_price:1,price_change_percentage_24h:0};return coins.find(c=>c.id===p||c.symbol.toUpperCase()===p.toUpperCase())||null;}
+/* ---- speed: cache CoinGecko data in sessionStorage (45s) so pages paint instantly from cache, then refresh in background ---- */
+function getCachedCoins(){try{const cc=JSON.parse(sessionStorage.getItem('garland_cg'));if(cc&&Date.now()-cc.t<45000&&Array.isArray(cc.m)&&cc.m.length)return cc.m;}catch(e){}return null;}
+function setCachedCoins(m){try{sessionStorage.setItem('garland_cg',JSON.stringify({t:Date.now(),m:m}));}catch(e){}}
 async function load(){
   $('status').textContent='Loading A$ prices…';
+  const _cached=getCachedCoins();
+  if(_cached){try{coins=_cached.filter(c=>ALLOWED_AU.includes(c.id));demoMode=false;initLive();render();renderWds();$('status').textContent='● Live AUD (cached) • '+new Date().toLocaleTimeString('en-AU');}catch(e){}}
   try{const m=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=aud&order=market_cap_desc&per_page=30&page=1&price_change_percentage=24h').then(r=>{if(!r.ok)throw new Error('busy');return r.json();});
     if(!Array.isArray(m)||!m.length)throw new Error('empty');coins=m.filter(c=>ALLOWED_AU.includes(c.id));demoMode=false;initLive();$('status').textContent='● Live AUD • '+new Date().toLocaleTimeString('en-AU');}
   catch(e){coins=demoCoins();demoMode=true;initLive();$('status').textContent='● Demo A$ prices — live feed busy.';}
@@ -164,6 +237,7 @@ function renderDetail(c){
     +'<div class="stat"><span>24h change</span><b class="'+((c.price_change_percentage_24h||0)>=0?'up':'down')+'">'+pctFmt(c.price_change_percentage_24h||0)+'</b></div>'
     +(isAud?'':'<div class="stat"><span>Average buy price</span><b>'+(qty>0?priceFmt(avg):'—')+'</b></div><div class="stat"><span>Unrealised P/L</span><b id="dPnlVal" class="'+(pnl>=0?'up':'down')+'">'+(pnl>=0?'+':'')+money(pnl)+'</b></div>')+'</div>'
     +'<div class="card"><h3 style="margin-top:0">Demo wallet address</h3><p class="addr">'+esc(addr)+'</p><p class="note"><b>NOT A REAL ADDRESS — demo only.</b> Do not send real crypto here. Balances are virtual and saved in this browser only.</p></div>'
+    +'<div class="card"><h3 style="margin-top:0">Withdraw to a bank / address (demo)</h3><p class="note">To pull money out — AUD via PayID / BSB or crypto to an external demo address, with fees upfront and a A$5,000 daily demo limit — use the Withdraw section on the <a href="wallet.html">main Wallet page</a>.</p></div>'
     +'<div class="card"><h3 style="margin-top:0">Demo deposit / withdraw</h3><div class="field"><label for="amt">Amount in AUD</label><input id="amt" type="number" min="0" step="any" value="100" placeholder="e.g. 100"></div>'
     +'<p><button class="ghost primary" onclick="demoMove(1)">+ Demo deposit</button> <button class="ghost" onclick="demoMove(-1)">− Demo withdraw</button></p>'
     +'<p class="note">Deposit adds A$<span id="amtEcho">100</span> worth '+(isAud?'of virtual AUD cash':'of '+esc(c.symbol.toUpperCase())+' at the current price')+' (virtual faucet — demo only). Withdraw removes the same amount if the balance covers it.</p><div class="msg" id="dMsg"></div></div>'
@@ -192,15 +266,101 @@ function demoMove(dir){
   saveAcct();showD('Demo deposit: '+qtyFmt(qty)+' '+c.symbol.toUpperCase()+' ('+money(amt)+') added.');render();
 }
 function showD(t,err){const m=$('dMsg');if(!m)return;m.textContent=t;m.className='msg'+(err?' err':'');m.style.display='block';}
+/* ---- withdrawals (demo simulation — no real bank / crypto transfer) ---- */
+const WD_KEY='garland_withdrawals_v1', WD_DAILY_AUD=5000;
+const NETFEE={bitcoin:0.0002,ethereum:0.001,solana:0.0005,ripple:0.1,binancecoin:0.0005,dogecoin:2,cardano:0.2,chainlink:0.05,litecoin:0.001};
+function loadWds(){try{const w=JSON.parse(localStorage.getItem(WD_KEY));if(Array.isArray(w))return w;}catch(e){}return [];}
+function saveWds(){localStorage.setItem(WD_KEY,JSON.stringify(wds));}
+let wds=loadWds();
+function wdUsedToday(kind){const day=new Date().toDateString();return wds.filter(w=>w.kind===kind&&w.status!=='cancelled'&&new Date(w.t).toDateString()===day).reduce((s,w)=>s+w.aud,0);}
+function renderWds(){
+  const el=$('wdList'); if(!el)return;
+  const au=$('wdAudUsed'); if(au)au.textContent=money(wdUsedToday('AUD'));
+  const av=$('wdAudAvail'); if(av)av.textContent='Available: '+money(acct.cash)+' AUD';
+  const sel=$('wdCoin');
+  if(sel){const held=coins.filter(c=>{const p=acct.positions[c.id];return p&&p.qty>0;});sel.innerHTML=held.length?held.map(c=>'<option value="'+c.id+'">'+esc(c.name)+' ('+esc(c.symbol.toUpperCase())+') — '+qtyFmt(acct.positions[c.id].qty)+'</option>').join(''):'<option value="">No coins held yet — buy one in Trade first</option>';updateWdCryptoFee();}
+  if(!wds.length){el.innerHTML='<p class="note">No withdrawals yet in this demo.</p>';return;}
+  el.innerHTML=wds.slice(0,20).map(w=>'<div class="wd-row"><span><b>'+(w.kind==='AUD'?'AUD → bank':' '+esc(w.sym||'')+' → address')+'</b> — '+(w.kind==='AUD'?money(w.aud):qtyFmt(w.qty)+' '+esc(w.sym||''))+' <span class="note">via '+esc(w.method||'')+' · '+new Date(w.t).toLocaleString('en-AU')+'</span><br><span class="note">Fee '+money(w.feeAud||0)+' · '+(w.kind==='AUD'?esc(w.dest||''):esc(w.dest||''))+'</span></span><span><span class="wd-status '+w.status+'">'+w.status.toUpperCase()+'</span>'+(w.status==='pending'?' <button class="ghost" onclick="cancelWd('+w.id+')">Cancel</button>':'')+'</span></div>').join('');
+}
+function updateWdCryptoFee(){
+  const c=coinById($('wdCoin')?$('wdCoin').value:''); const f=$('wdCryptoFee'); if(!f)return;
+  if(!c){f.innerHTML='Network fee: — (shown before you confirm; paid in the same coin, demo only).';return;}
+  const feeCoins=NETFEE[c.id]||0.01, feeAud=feeCoins*c.current_price;
+  f.innerHTML='Network fee: <b>'+qtyFmt(feeCoins)+' '+esc(c.symbol.toUpperCase())+' (≈ '+money(feeAud)+')</b> — demo network fee, shown upfront. &nbsp;•&nbsp; Daily demo limit: <b>A$5,000</b> worth (used today: '+money(wdUsedToday('CRYPTO'))+').';
+  const av=$('wdCryptoAvail'); if(av){const p=acct.positions[c.id];av.textContent='Available: '+qtyFmt(p?p.qty:0)+' '+c.symbol.toUpperCase();}
+}
+function showWd(t,err){const m=$('wdMsg');if(!m)return;m.textContent=t;m.className='msg'+(err?' err':'');m.style.display='block';}
+function completeWd(id){
+  const w=wds.find(x=>x.id===id); if(!w||w.status!=='pending')return;
+  w.status='completed'; saveWds(); renderWds();
+  acct.history.unshift({t:Date.now(),side:'WITHDRAW',id:w.coin||'AUD',name:w.kind==='AUD'?'Australian Dollar':(w.name||''),sym:w.kind==='AUD'?'AUD':(w.sym||''),qty:w.kind==='AUD'?w.aud:w.qty,price:w.kind==='AUD'?1:(w.price||0),total:w.aud,kind:'WITHDRAWAL'});
+  saveAcct();
+}
+function withdrawAUD(){
+  const amt=parseFloat($('wdAudAmt').value);
+  if(!(amt>0)){showWd('Enter an amount greater than zero first.',true);return;}
+  if(amt>acct.cash){showWd('Not enough virtual AUD — you have '+money(acct.cash)+'.',true);return;}
+  if(wdUsedToday('AUD')+amt>WD_DAILY_AUD){showWd('Daily demo limit is A$5,000 — you have already withdrawn '+money(wdUsedToday('AUD'))+' today in this demo.',true);return;}
+  const method=$('wdMethod').value;
+  const dest=method==='PayID'?('PayID '+(($('wdPayid').value||'').trim()||'(no PayID entered)')):('BSB '+(($('wdBsb').value||'').trim()||'—')+' · acct '+(($('wdAcct').value||'').trim()||'—'));
+  const bank=(($('wdBank').value||'').trim()||'Demo Bank');
+  acct.cash-=amt; saveAcct();
+  const w={id:Date.now(),kind:'AUD',aud:amt,feeAud:0,method:method+' · '+bank,dest:dest,status:'pending',t:Date.now()};
+  wds.unshift(w); saveWds(); renderWds(); render();
+  showWd('Withdrawal pending: '+money(amt)+' AUD via '+method+' to '+bank+' (demo — completes in a few seconds, no real money moves).');
+  setTimeout(()=>completeWd(w.id),4000);
+  $('wdAudAmt').value='';
+}
+function withdrawCrypto(){
+  const c=coinById($('wdCoin')?$('wdCoin').value:''); const amt=parseFloat($('wdCryptoAmt').value);
+  if(!c){showWd('Buy a coin in Trade first — you hold nothing to withdraw yet.',true);return;}
+  if(!(amt>0)){showWd('Enter an amount greater than zero first.',true);return;}
+  const pos=acct.positions[c.id]; const feeCoins=NETFEE[c.id]||0.01;
+  if(amt+feeCoins>(pos?pos.qty:0)+1e-12){showWd('You only hold '+qtyFmt(pos?pos.qty:0)+' '+c.symbol.toUpperCase()+' — amount plus the '+qtyFmt(feeCoins)+' network fee exceeds it.',true);return;}
+  const audVal=amt*c.current_price;
+  if(wdUsedToday('CRYPTO')+audVal>WD_DAILY_AUD){showWd('Daily demo limit is A$5,000 worth — you have already withdrawn '+money(wdUsedToday('CRYPTO'))+' today in this demo.',true);return;}
+  const addr=(($('wdAddr').value||'').trim()||'demo-external-address');
+  const total=amt+feeCoins, left=pos.qty-total;
+  if(left<1e-9)delete acct.positions[c.id]; else acct.positions[c.id]={qty:left,avg:pos.avg};
+  saveAcct();
+  const w={id:Date.now(),kind:'CRYPTO',coin:c.id,name:c.name,sym:c.symbol,qty:amt,price:c.current_price,aud:audVal,feeAud:feeCoins*c.current_price,method:'Crypto network (demo)',dest:addr,status:'pending',t:Date.now()};
+  wds.unshift(w); saveWds(); renderWds(); render();
+  showWd('Withdrawal pending: '+qtyFmt(amt)+' '+c.symbol.toUpperCase()+' to '+addr+' (demo — NOT A REAL ADDRESS, completes in a few seconds). Network fee '+qtyFmt(feeCoins)+' '+c.symbol.toUpperCase()+'.');
+  setTimeout(()=>completeWd(w.id),4000);
+  $('wdCryptoAmt').value='';
+}
+function cancelWd(id){
+  const w=wds.find(x=>x.id===id); if(!w||w.status!=='pending')return;
+  if(w.kind==='AUD')acct.cash+=w.aud;
+  else{const pos=acct.positions[w.coin]||{qty:0,avg:0};const feeCoins=NETFEE[w.coin]||0.01;const nq=pos.qty+w.qty+feeCoins;acct.positions[w.coin]={qty:nq,avg:nq?((pos.avg*pos.qty)+(w.price*(w.qty+feeCoins)))/nq:0};}
+  w.status='cancelled'; saveAcct(); saveWds(); renderWds(); render(); showWd('Withdrawal cancelled — funds returned to your demo wallet.');
+}
+function downloadWithdrawCSV(){
+  const rows=[['time','kind','method','destination','amount','fee_aud','status']].concat(wds.map(w=>[new Date(w.t).toISOString(),w.kind,w.method||'',w.dest||'',w.kind==='AUD'?w.aud:w.qty,(w.feeAud||0).toFixed(2),w.status]));
+  const blob=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='garland-demo-withdrawals.csv';a.click();
+}
+function downloadWalletCSV(){
+  const rows=[['time','side','type','pair','amount','price_aud','total_aud']].concat(acct.history.map(h=>[new Date(h.t).toISOString(),h.side,h.kind||'',h.sym.toUpperCase()+'/AUD',h.qty,h.price,h.total]));
+  const blob=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='garland-demo-trades.csv';a.click();
+}
 $('q').oninput=render;
 $('showAll').onclick=()=>{onlyBal=false;$('showAll').classList.add('on');$('showBal').classList.remove('on');render();};
 $('showBal').onclick=()=>{onlyBal=true;$('showBal').classList.add('on');$('showAll').classList.remove('on');render();};
+const wdTabA=$('wdTabAud'), wdTabC=$('wdTabCrypto');
+if(wdTabA)wdTabA.onclick=()=>{wdTabA.classList.add('on');wdTabC.classList.remove('on');$('wdAud').style.display='block';$('wdCrypto').style.display='none';};
+if(wdTabC)wdTabC.onclick=()=>{wdTabC.classList.add('on');wdTabA.classList.remove('on');$('wdCrypto').style.display='block';$('wdAud').style.display='none';renderWds();};
+const wdM=$('wdMethod'); if(wdM)wdM.onchange=()=>{const p=$('wdPayidField'),b=$('wdBsbField');if(wdM.value==='PayID'){p.style.display='block';b.style.display='none';}else{p.style.display='none';b.style.display='block';}};
+const wdC=$('wdCoin'); if(wdC)wdC.onchange=updateWdCryptoFee;
+const wdAmt=$('wdCryptoAmt'); if(wdAmt)wdAmt.oninput=updateWdCryptoFee;
+renderWds();
 (function(){const root=document.documentElement;try{const s=localStorage.getItem('garland_theme');if(s)root.setAttribute('data-theme',s);}catch(e){}
 $('themeBtn').onclick=()=>{const n=root.getAttribute('data-theme')==='light'?'dark':'light';root.setAttribute('data-theme',n);try{localStorage.setItem('garland_theme',n);}catch(e){}};
 document.addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'))return;if(e.key.toLowerCase()==='t')$('themeBtn').click();});})();
 load();setInterval(load,45000);
 function tickWallet(){tickPrices();const coin=getCoin();if(coin&&!coin.id){} if(coin){const isAud=coin.id==='AUD';const pos=isAud?null:acct.positions[coin.id];const qty=isAud?acct.cash:(pos?pos.qty:0);const price=isAud?1:coin.current_price;const pv=$('dPriceVal');if(pv)pv.textContent=priceFmt(price);const vv=$('dValueVal');if(vv)vv.textContent=money(qty*price);const avg=pos?pos.avg:0;const pnl=isAud?0:(qty>0?(price-avg)*qty:0);const pn=$('dPnlVal');if(pn){pn.textContent=(pnl>=0?'+':'')+money(pnl);pn.className=pnl>=0?'up':'down';}const ds=$('dStatus');if(ds)ds.textContent=(demoMode?'● LIVE · demo A$ prices • ':'● LIVE AUD • ')+new Date().toLocaleTimeString('en-AU');}else{render();}updateStrip();const st=$('status');if(st&&!coin)st.textContent=(demoMode?'● LIVE · demo A$ prices • ':'● LIVE AUD • ')+new Date().toLocaleTimeString('en-AU');}
-setInterval(tickWallet,2500);setInterval(updateClock,1000);updateClock();
+setInterval(tickWallet,1000);setInterval(updateClock,1000);updateClock();
 </script>
 </body>
 </html>

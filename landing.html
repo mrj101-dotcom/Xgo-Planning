@@ -3,10 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://api.coingecko.com" crossorigin>
+<link rel="prefetch" href="index.html">
+<link rel="prefetch" href="markets.html">
+<link rel="prefetch" href="wallet.html">
+<link rel="prefetch" href="alerts.html">
+<link rel="prefetch" href="earn.html">
+<link rel="prefetch" href="reports.html">
+<link rel="prefetch" href="futures.html">
 <title>Garland Exchange — Aussie Demo Crypto Exchange Template</title>
 <meta name="description" content="Garland Exchange: a Binance-style, Australian, demo crypto exchange template. A$10,000 virtual balance, AUD pairs, candlestick charts, order book and portfolio. Demo only — no real money.">
 <style>
-:root{--bg:#0b0e11;--panel:#1e2329;--panel2:#181a20;--line:#2b3139;--text:#eaecef;--muted:#848e9c;--green:#0ecb81;--red:#f6465d;--yellow:#f0b90b}
+:root{--bg:#0b0e11;--panel:#1e2329;--panel2:#181a20;--line:#2b3139;--text:#eaecef;--muted:#9aa5b1;--green:#0ecb81;--red:#f6465d;--yellow:#f0b90b}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
 a{color:var(--yellow);text-decoration:none}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -43,12 +51,35 @@ a{color:var(--yellow);text-decoration:none}
 table{width:100%;border-collapse:collapse;margin-top:20px}th,td{padding:11px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted)}
 footer{border-top:1px solid var(--line);padding:28px 20px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
 @media(max-width:640px){.hero h1{font-size:36px}.hero{padding-top:44px}}
+
+/* ---- typography polish (Garland "easy to see, fancy") ---- */
+body{font-family:"Inter","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.55;letter-spacing:-.01em}
+h1{letter-spacing:-.02em;line-height:1.15}
+h2,h3{letter-spacing:-.01em}
+.num,.pair-price,.pair,.stat b,.live-clock{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.pair{font-size:22px !important}
+.pair-price{font-size:30px !important;line-height:1.1;font-weight:800}
+.tick-stat{font-size:13px !important}
+.tick-stat b{font-size:15px !important}
+.stat b{font-size:24px !important}
+.note{font-size:13px !important;line-height:1.6}
+th{font-size:12px !important}
+td{font-size:14px !important}
+.up{color:#14d68a !important}.down{color:#ff5c73 !important}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:2px;border-radius:4px}
+@media(max-width:640px){
+  body{font-size:15px}
+  button,.ghost,.cta,input,select{min-height:44px}
+  .pair-price{font-size:26px !important}
+  .stat b{font-size:22px !important}
+  h1{font-size:28px !important}
+}
 </style>
 </head>
 <body>
 <header class="nav"><div class="nav-in">
   <div class="logo">◈ GARLAND<span> EXCHANGE</span></div>
-  <a href="#features">Features</a><a href="#how">How it works</a><a href="#included">What's included</a><a href="markets.html">Markets</a><a href="earn.html">Earn</a><a href="wallet.html">Wallet</a>
+  <a href="#features">Features</a><a href="#compare">Why better</a><a href="#how">How it works</a><a href="#included">What's included</a><a href="index.html">Trade</a><a href="markets.html">Markets</a><a href="wallet.html">Wallet</a><a href="alerts.html">Alerts</a><a href="earn.html">Earn</a><a href="reports.html">Tax &amp; Reports</a>
   <span style="flex:1"></span>
   <a class="cta" href="index.html">▶ Try the demo — A$10,000</a>
 </div></header>
@@ -83,8 +114,45 @@ footer{border-top:1px solid var(--line);padding:28px 20px;text-align:center;colo
     <div class="card"><div class="icon">💼</div><h3>Portfolio &amp; wallets</h3><p>Holdings with average buy price and P/L, cash balance, demo wallets, demo deposits / withdrawals and CSV trade-history export.</p></div>
     <div class="card"><div class="icon">🌗</div><h3>Light / dark mode</h3><p>Binance-style dark theme by default, with a one-click light theme. Responsive on desktop, tablet and mobile.</p></div>
     <div class="card"><div class="icon">⌨️</div><h3>Keyboard shortcuts</h3><p>B buy, S sell, L limit, M market, R refresh, T theme, 1–5 timeframes — plus a guided 60-second demo walkthrough.</p></div>
-    <div class="card"><div class="icon">⚡</div><h3>Live prices, offline fallback</h3><p>CoinGecko AUD prices when online, with clearly labelled A$ demo prices if the feed is busy — the app never breaks.</p></div>
+    <div class="card"><div class="icon">⚡</div><h3>Live prices, offline fallback</h3><p>CoinGecko AUD prices when online, with clearly labelled A$ demo prices if the feed is busy — the app never breaks. Prices, order book and trades tick every 1 second.</p></div>
+    <div class="card"><div class="icon">⚡</div><h3>Quick Trade — one tap</h3><p>Buy A$50 / A$100 / A$250 / A$500 / Max in one tap at the live 1-second price. Confirmation shows execution time (e.g. 0.04s) and fees upfront — no multi-step form, no waiting.</p></div>
+    <div class="card"><div class="icon">🔔</div><h3>Price alerts, take-profit &amp; stop-loss</h3><p>Set an alert (e.g. BTC/AUD above A$80,000) or a take-profit / stop-loss order that triggers when the live price crosses your level. Edit or cancel any time.</p></div>
+    <div class="card"><div class="icon">⬇</div><h3>Withdrawals that actually work (demo)</h3><p>Withdraw AUD to a demo bank account via PayID or BSB, or crypto to a demo address. Pending → completed, fees upfront, A$5,000 daily demo limit — and the balance updates.</p></div>
+    <div class="card"><div class="icon">🧾</div><h3>ATO-friendly tax summary</h3><p>One-click CSV trade history and a tax summary view — totals, cost base and unrealised P/L, ready for an accountant. Binance makes you dig for this.</p></div>
+    <div class="card"><div class="icon">🎛️</div><h3>Simple mode &amp; Pro mode</h3><p>Simple mode hides the order book and market list for first-time users; Pro mode shows everything. One click to switch, remembered in your browser.</p></div>
+    <div class="card"><div class="icon">💸</div><h3>Fees upfront, always</h3><p>Every trade preview shows the fee before you confirm — draft rates: market 0.30%, limit / take-profit / stop-loss 0.10%. No hidden spread fee.</p></div>
   </div>
+</section>
+
+<section class="section" id="compare">
+  <h2>Better than Binance — for an Australian</h2>
+  <p class="lead">Binance is built for the world. Garland Exchange is built for Australia — and it shows in the details Binance hides.</p>
+  <table>
+    <tr><th></th><th>Garland Exchange (demo)</th><th>Binance</th></tr>
+    <tr><td><b>Currency</b></td><td>Everything in AUD, always — no USD confusion</td><td>USD-first, AUD buried in settings</td></tr>
+    <tr><td><b>First trade</b></td><td>One-tap Quick Trade: A$50 / A$100 / A$250 / A$500 / Max</td><td>Multi-step order form</td></tr>
+    <tr><td><b>Speed</b></td><td>Prices tick every 1 second; confirmation shows execution time</td><td>No execution-time readout</td></tr>
+    <tr><td><b>Fees</b></td><td>Shown upfront on every preview (draft 0.30% / 0.10%)</td><td>Fee schedule buried in help pages</td></tr>
+    <tr><td><b>Withdrawals</b></td><td>PayID / BSB explainer and demo withdraw flow, fees upfront</td><td>Withdraw flow hidden behind menus</td></tr>
+    <tr><td><b>Tax</b></td><td>ATO-friendly CSV + tax summary view in one click</td><td>Export buried, no ATO summary</td></tr>
+    <tr><td><b>Simplicity</b></td><td>Simple mode for beginners, Pro mode for traders</td><td>One cluttered interface for everyone</td></tr>
+    <tr><td><b>Trust</b></td><td>Proof-of-reserves &amp; custody explainers on the page</td><td>Assurances in blog posts, not in the app</td></tr>
+  </table>
+  <p class="note" style="margin-top:12px">Demo only — no real money, no real trading. The comparison is about design and usability, not about real-world liquidity or licensing.</p>
+</section>
+
+<section class="section" id="coinbase">
+  <h2>Simpler than Coinbase, clearer on fees</h2>
+  <p class="lead">Coinbase made crypto easy for beginners — then hid the real cost in spreads and checkout fees. Garland keeps the easy part and fixes the fee part.</p>
+  <table>
+    <tr><th></th><th>Garland Exchange (demo)</th><th>Coinbase</th></tr>
+    <tr><td><b>First buy</b></td><td>3 taps: pick a coin → tap A$50 → done</td><td>Account, verification, wallet, then a multi-step buy</td></tr>
+    <tr><td><b>Fees</b></td><td>Price, spread, fee and total AUD shown before you confirm</td><td>Often criticised for high / hidden fees at checkout</td></tr>
+    <tr><td><b>Jargon</b></td><td>Beginner mode: plain-English glossary on the page</td><td>Advanced screens mixed in with beginner ones</td></tr>
+    <tr><td><b>Australia</b></td><td>AUD-first, PayID, ATO-friendly reports, AEST support hours</td><td>USD-first, US support hours</td></tr>
+    <tr><td><b>Advanced trading</b></td><td>One tap to Pro: order book, limit / TP / SL, alerts, 1-second charts</td><td>Advanced Trade is a separate, confusing product</td></tr>
+  </table>
+  <p class="note" style="margin-top:12px">Demo only — no real money, no real trading. The comparison is about design and usability, not about real-world liquidity or licensing.</p>
 </section>
 
 <section class="section" id="how">
@@ -107,6 +175,8 @@ footer{border-top:1px solid var(--line);padding:28px 20px;text-align:center;colo
     <tr><td><code>wallet.html</code></td><td>Wallets page — click any wallet for its detail: balance, transactions, demo deposit / withdraw.</td></tr>
     <tr><td><code>earn.html</code></td><td>Earn page — demo staking with simulated APY rewards, stake / unstake.</td></tr>
     <tr><td><code>futures.html</code></td><td>Futures page — explains futures are disabled for Australia in this demo, links back to Spot.</td></tr>
+    <tr><td><code>alerts.html</code></td><td>Alerts &amp; Orders — price alerts, take-profit / stop-loss orders and full order history, on its own page.</td></tr>
+    <tr><td><code>reports.html</code></td><td>Tax &amp; Reports — ATO-friendly tax summary, per-coin breakdown and CSV exports, on its own page.</td></tr>
     <tr><td><code>README.md</code></td><td>Setup, features, tech stack, customisation guide and buyer pitch.</td></tr>
     <tr><td><code>LICENSE</code></td><td>MIT licence, 2026, mrj101-dotcom.</td></tr>
   </table>

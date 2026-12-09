@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tax &amp; Reports — Garland Exchange</title>
+<meta name="description" content="Garland Exchange tax and reports — ATO-friendly transaction export and tax summary. Demo only.">
+<link rel="preconnect" href="https://api.coingecko.com" crossorigin>
+<link rel="prefetch" href="index.html">
+<link rel="prefetch" href="landing.html">
+<link rel="prefetch" href="markets.html">
+<link rel="prefetch" href="wallet.html">
+<link rel="prefetch" href="alerts.html">
+<link rel="prefetch" href="earn.html">
+<link rel="prefetch" href="futures.html">
+<style>
+:root{--bg:#0b0e11;--panel:#1e2329;--panel2:#181a20;--panel3:#2b3139;--line:#2b3139;--text:#eaecef;--muted:#9aa5b1;--muted2:#8a94a0;--green:#0ecb81;--red:#f6465d;--yellow:#f0b90b}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:"Inter","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55;letter-spacing:-.01em}
+a{color:var(--yellow);text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.nav{background:var(--panel2);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.nav-in{max-width:1100px;margin:auto;padding:0 16px;height:56px;display:flex;gap:22px;align-items:center}
+.logo{font-size:20px;font-weight:900;color:var(--yellow);white-space:nowrap}.logo span{color:var(--text)}
+.nav-links{display:flex;gap:14px;font-weight:600;flex-wrap:wrap}
+.nav-links a{color:var(--muted)}.nav-links a:hover,.nav-links a.on{color:var(--yellow);font-weight:800}
+.nav-right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.demo-pill{font-size:11px;font-weight:700;color:#c8a415;border:1px solid #4a3d08;background:#211b05;padding:4px 9px;border-radius:4px;white-space:nowrap}
+.nav-right button{background:var(--panel3);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:13px}
+.wrap{max-width:1100px;margin:auto;padding:20px 16px 40px;animation:fadeUp .45s ease both}
+h1{margin:6px 0 4px;font-size:28px;letter-spacing:-.02em;line-height:1.15}.sub{color:var(--muted);margin:0 0 18px;line-height:1.6}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat span{color:var(--muted);font-size:13px;display:block}.stat b{font-size:24px;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+.card h2,.card h3{margin-top:0}
+.ghost{padding:9px 13px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:700;font-size:13px}
+.ghost:hover{background:var(--panel3)}
+.ghost.primary{background:var(--yellow);color:#111;border:0}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;font-size:14px;border-bottom:1px solid #232932}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.up{color:#14d68a !important}.down{color:#ff5c73 !important}
+.note{color:var(--muted);font-size:13px;line-height:1.6}
+.pill{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:800}
+.pill.buy{background:rgba(14,203,129,.15);color:var(--green)}.pill.sell{background:rgba(246,70,93,.15);color:var(--red)}.pill.limit{background:#2b3139;color:#c9d1d9}.pill.filled{background:rgba(240,185,11,.15);color:var(--yellow)}
+footer{max-width:1100px;margin:0 auto;padding:0 16px 28px;color:var(--muted2);font-size:12px;line-height:1.6}
+[data-theme="light"]{--bg:#f5f6f8;--panel:#fff;--panel2:#f0f2f5;--panel3:#e4e7eb;--line:#dfe3e8;--text:#1e2329;--muted:#4a5568}
+[data-theme="light"] .nav{background:#fff}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#0ecb81;margin-right:6px;animation:livePulse 1.4s infinite}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(14,203,129,.55)}70%{box-shadow:0 0 0 7px rgba(14,203,129,0)}100%{box-shadow:0 0 0 0 rgba(14,203,129,0)}}
+.live-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:800;color:#0ecb81;border:1px solid #14532d;background:#0d2b1f;padding:4px 9px;border-radius:4px;white-space:nowrap}
+.live-clock{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;color:var(--muted);font-size:13px;font-weight:700}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:2px;border-radius:4px}
+@media(max-width:640px){button,.ghost{min-height:44px}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="nav-in">
+  <div class="logo"><a href="index.html" style="color:inherit">◈ GARLAND<span> EXCHANGE</span></a> <span style="font-size:11px;color:var(--green);letter-spacing:.08em">· AUSSIE · AUD</span></div>
+  <nav class="nav-links"><a href="index.html">Trade</a><a href="markets.html">Markets</a><a href="wallet.html">Wallet</a><a href="alerts.html">Alerts</a><a href="earn.html">Earn</a><a href="reports.html" class="on">Tax &amp; Reports</a><a href="futures.html">Futures</a></nav>
+  <div class="nav-right"><span class="demo-pill">DEMO · VIRTUAL FUNDS</span><button id="themeBtn" title="Toggle light / dark (T)">◐ Theme</button></div>
+</div></header>
+<div class="wrap">
+  <h1>Tax &amp; Reports</h1>
+  <p class="sub">ATO-friendly records for your demo trading — every trade with time, pair, amount, price and total in AUD, ready for an accountant. Demo only — indicative figures, not tax advice. <span class="live-badge"><span class="live-dot"></span>LIVE</span> <span class="live-clock" id="liveClock">--:--:--</span> · <span id="status">Loading A$ prices…</span></p>
+
+  <div class="summary" id="summary"></div>
+
+  <div class="card">
+    <h2>⬇ Export your records</h2>
+    <p class="note">One click, no waiting — the files are generated in your browser from your demo history. Take them straight to your accountant.</p>
+    <p>
+      <button class="ghost primary" onclick="downloadCSV()">Trade history (.csv)</button>
+      <button class="ghost" onclick="downloadTaxCSV()">Tax summary (.csv)</button>
+      <button class="ghost" onclick="downloadWithdrawCSV()">Withdrawals (.csv)</button>
+      <button class="ghost" onclick="downloadAllCSV()">All three (.zip-style: 3 files)</button>
+    </p>
+    <p class="note">The trade-history CSV has: time (ISO), side, type, pair, amount, price in AUD, total in AUD. The tax-summary CSV adds totals, buy/sell counts and the full trade list. The withdrawals CSV has: time, kind, method, destination, amount, fee in AUD, status.</p>
+  </div>
+
+  <div class="card">
+    <h2>Tax summary (demo — indicative only)</h2>
+    <div id="taxSummary"></div>
+    <p class="note">In Australia the ATO treats crypto as a CGT asset — every disposal (sell, swap or spend) is generally a CGT event. Realised gains depend on each coin's cost base and holding period, so this demo does <b>not</b> calculate your tax. What it does give you is a clean, complete record: every buy and sell, the cost base of what you still hold, and the unrealised gain or loss on those holdings right now.</p>
+  </div>
+
+  <div class="card">
+    <h2>Per-coin breakdown</h2>
+    <div id="perCoin"></div>
+  </div>
+
+  <div class="card">
+    <h2>Withdrawals</h2>
+    <div id="wdList"><p class="note">No withdrawals yet in this demo.</p></div>
+    <p><a href="wallet.html">Make a withdrawal on the Wallet page →</a></p>
+  </div>
+
+  <div class="card">
+    <h2>Full transaction history</h2>
+    <div id="historyList"><p class="note">No trades yet — make your first trade on the <a href="index.html">Trade page</a>.</p></div>
+  </div>
+
+  <p><a href="index.html">← Back to Trade</a> · <a href="wallet.html">Wallet →</a> · <a href="alerts.html">Alerts &amp; Orders →</a></p>
+</div>
+<footer><b>Garland Exchange — Aussie demo template.</b> Simulated trading with virtual funds only. All prices in AUD. Not tax advice — talk to a registered tax agent for your real tax.</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const KEY='garland_exchange_v1', WD_KEY='garland_withdrawals_v1', START=10000;
+const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+const priceFmt=v=>{if(v==null||isNaN(v))return '—';const d=v>=1000?2:v>=10?2:v>=1?3:v>=0.1?4:6;return 'A$'+Number(v).toLocaleString('en-AU',{minimumFractionDigits:d,maximumFractionDigits:d});};
+const money=v=>'A$'+Number(v).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const qtyFmt=v=>Number(v).toLocaleString('en-AU',{maximumFractionDigits:6});
+const ALLOWED_AU=['bitcoin','ethereum','solana','tether','usd-coin','ripple','binancecoin','dogecoin','cardano','chainlink','avalanche-2','polkadot','litecoin','uniswap','near','morpho','memecore','kaspa','tron','stellar','shiba-inu','hedera-hashgraph','bitcoin-cash'];
+const DEMO=[['bitcoin','Bitcoin','btc',73500],['ethereum','Ethereum','eth',2280],['solana','Solana','sol',92.5],['tether','Tether','usdt',1.54],['ripple','XRP','xrp',1.22],['binancecoin','BNB','bnb',720],['dogecoin','Dogecoin','doge',0.21],['cardano','Cardano','ada',0.52],['chainlink','Chainlink','link',35.2],['avalanche-2','Avalanche','avax',16.8],['polkadot','Polkadot','dot',3.85],['litecoin','Litecoin','ltc',162],['uniswap','Uniswap','uni',8.9],['near','NEAR Protocol','near',3.4],['morpho','Morpho','morpho',2.08],['memecore','MemeCore','m',0.97],['kaspa','Kaspa','kas',0.045],['tron','TRON','trx',0.44],['stellar','Stellar','xlm',0.38],['shiba-inu','Shiba Inu','shib',0.000018],['hedera-hashgraph','Hedera','hbar',0.24],['bitcoin-cash','Bitcoin Cash','bch',295],['usd-coin','USD Coin','usdc',1.54]];
+let coins=[], demoMode=false;
+function randn(){return (Math.random()+Math.random()+Math.random()-1.5)/1.5;}
+function volFor(id){if(id==='bitcoin')return 0.00018;if(id==='ethereum')return 0.00023;if(id==='tether'||id==='usd-coin')return 0.00002;if(['solana','ripple','binancecoin'].includes(id))return 0.00035;return 0.00055;}
+let live={}, prevP={};
+function initLive(){coins.forEach(c=>{const chg=c.price_change_percentage_24h||0;const open=c.current_price/(1+chg/100);live[c.id]={anchor:c.current_price,open24:open,high24:Math.max(c.current_price,open)*1.002,low24:Math.min(c.current_price,open)*0.998,vol24:c.total_volume||c.current_price*1000,supply:(c.market_cap&&c.current_price)?c.market_cap/c.current_price:0};prevP[c.id]=c.current_price;});}
+function tickPrices(){coins.forEach(c=>{const st=live[c.id];if(!st)return;prevP[c.id]=c.current_price;const drift=randn()*volFor(c.id)+(st.anchor-c.current_price)/c.current_price*0.03;const jump=Math.random()<0.02?randn()*0.0008:0;c.current_price=Math.max(c.current_price*(1+drift+jump),c.current_price*0.5);st.high24=Math.max(st.high24,c.current_price);st.low24=Math.min(st.low24,c.current_price);st.vol24+=c.current_price*(20+Math.random()*800);c.total_volume=st.vol24;if(st.supply)c.market_cap=st.supply*c.current_price;if(c.price_change_percentage_24h!=null)c.price_change_percentage_24h=(c.current_price-st.open24)/st.open24*100;});}
+function updateClock(){const el=$('liveClock');if(el)el.textContent=new Date().toLocaleTimeString('en-AU');}
+function coinById(id){return coins.find(c=>c.id===id);}
+function loadAcct(){try{const a=JSON.parse(localStorage.getItem(KEY));if(a&&typeof a.cash==='number'&&a.positions&&Array.isArray(a.history)&&Array.isArray(a.orders))return a;}catch(e){}return {cash:START,positions:{},history:[],orders:[]};}
+let acct=loadAcct();
+function loadWds(){try{const w=JSON.parse(localStorage.getItem(WD_KEY));if(Array.isArray(w))return w;}catch(e){}return [];}
+let wds=loadWds();
+function demoCoins(){return DEMO.map(d=>({id:d[0],name:d[1],symbol:d[2],current_price:d[3]}));}
+/* ---- speed: cache CoinGecko data in sessionStorage (45s) so pages paint instantly from cache, then refresh in background ---- */
+function getCachedCoins(){try{const cc=JSON.parse(sessionStorage.getItem('garland_cg'));if(cc&&Date.now()-cc.t<45000&&Array.isArray(cc.m)&&cc.m.length)return cc.m;}catch(e){}return null;}
+function setCachedCoins(m){try{sessionStorage.setItem('garland_cg',JSON.stringify({t:Date.now(),m:m}));}catch(e){}}
+async function load(){
+  $('status').textContent='Loading A$ prices…';
+  const _cached=getCachedCoins();
+  if(_cached){try{coins=_cached.filter(c=>ALLOWED_AU.includes(c.id));demoMode=false;initLive();render();$('status').textContent='● Live AUD (cached) • '+new Date().toLocaleTimeString('en-AU');}catch(e){}}
+  try{const m=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=aud&order=market_cap_desc&per_page=30&page=1&price_change_percentage=24h').then(r=>{if(!r.ok)throw new Error('busy');return r.json();});
+    if(!Array.isArray(m)||!m.length)throw new Error('empty');coins=m.filter(c=>ALLOWED_AU.includes(c.id));demoMode=false;initLive();$('status').textContent='● Live AUD • '+new Date().toLocaleTimeString('en-AU');}
+  catch(e){coins=demoCoins();demoMode=true;initLive();$('status').textContent='● Demo A$ prices — live feed busy.';}
+  render();
+}
+function render(){
+  const buys=acct.history.filter(h=>h.side==='BUY'), sells=acct.history.filter(h=>h.side==='SELL');
+  const bTot=buys.reduce((s,h)=>s+h.total,0), sTot=sells.reduce((s,h)=>s+h.total,0);
+  let holdVal=0,cost=0;
+  Object.entries(acct.positions).forEach(([id,pos])=>{const x=coinById(id);if(x&&pos.qty>0){holdVal+=x.current_price*pos.qty;cost+=pos.avg*pos.qty;}});
+  const unreal=holdVal-cost, total=acct.cash+holdVal, pnl=total-START;
+  $('summary').innerHTML='<div class="stat"><span>Total portfolio</span><b>'+money(total)+'</b></div><div class="stat"><span>Cash (AUD)</span><b>'+money(acct.cash)+'</b></div><div class="stat"><span>Holdings value</span><b>'+money(holdVal)+'</b></div><div class="stat"><span>Profit / loss vs A$10,000</span><b class="'+(pnl>=0?'up':'down')+'">'+(pnl>=0?'+':'')+money(pnl)+'</b></div>';
+  $('taxSummary').innerHTML='<p>Total buys: <b>'+money(bTot)+'</b> ('+buys.length+' trades) &nbsp;•&nbsp; Total sells: <b>'+money(sTot)+'</b> ('+sells.length+' trades)</p>'
+    +'<p>Holdings cost base: <b>'+money(cost)+'</b> &nbsp;•&nbsp; Holdings value now: <b>'+money(holdVal)+'</b> &nbsp;•&nbsp; Unrealised gain/loss: <b class="'+(unreal>=0?'up':'down')+'">'+(unreal>=0?'+':'')+money(unreal)+'</b></p>'
+    +'<p>Withdrawals (demo): <b>'+money(wds.filter(w=>w.status==='completed').reduce((s,w)=>s+w.aud,0))+'</b> completed, '+wds.length+' total.</p>';
+  const per={};
+  acct.history.forEach(h=>{const k=h.sym.toUpperCase();per[k]=per[k]||{sym:k,name:h.name||k,buys:0,sells:0,bQty:0,sQty:0};if(h.side==='BUY'){per[k].buys+=h.total;per[k].bQty+=h.qty;}else if(h.side==='SELL'){per[k].sells+=h.total;per[k].sQty+=h.qty;}});
+  const rows=Object.values(per);
+  $('perCoin').innerHTML=rows.length?'<table><thead><tr><th>Coin</th><th class="num">Bought (AUD)</th><th class="num">Sold (AUD)</th><th class="num">Still held</th><th class="num">Value now (AUD)</th><th class="num">Unrealised P/L</th></tr></thead><tbody>'
+    +rows.map(r=>{const id=Object.keys(acct.positions).find(k=>acct.positions[k]&&acct.positions[k].qty>0&&(coinById(k)||{symbol:''}).symbol.toUpperCase()===r.sym);const pos=id?acct.positions[id]:null;const x=id?coinById(id):null;const val=x&&pos?x.current_price*pos.qty:0;const cb=pos?pos.avg*pos.qty:0;const u=val-cb;
+      return '<tr><td><b>'+esc(r.sym)+'</b> <span class="note">'+esc(r.name)+'</span></td><td class="num">'+money(r.buys)+'</td><td class="num">'+money(r.sells)+'</td><td class="num">'+(pos?qtyFmt(pos.qty)+' '+esc(r.sym):'—')+'</td><td class="num">'+money(val)+'</td><td class="num '+(u>=0?'up':'down')+'">'+(pos?(u>=0?'+':'')+money(u):'—')+'</td></tr>';}).join('')+'</tbody></table>'
+    :'<p class="note">No trades yet — your per-coin breakdown will appear here after your first trade.</p>';
+  $('wdList').innerHTML=wds.length?wds.map(w=>'<p><b>'+(w.kind==='AUD'?'AUD → bank':' '+esc(w.sym||'')+' → address')+'</b> — '+(w.kind==='AUD'?money(w.aud):qtyFmt(w.qty)+' '+esc(w.sym||''))+' · fee '+money(w.feeAud||0)+' · '+esc(w.status)+' · '+new Date(w.t).toLocaleString('en-AU')+'</p>').join(''):'<p class="note">No withdrawals yet in this demo.</p>';
+  $('historyList').innerHTML=acct.history.length?'<div style="overflow:auto;max-height:320px"><table><thead><tr><th>Time</th><th>Type</th><th>Pair</th><th class="num">Amount</th><th class="num">Price</th><th class="num">Total</th></tr></thead><tbody>'
+    +acct.history.map(h=>'<tr><td>'+new Date(h.t).toLocaleString('en-AU')+'</td><td><span class="pill '+(h.side==='BUY'?'buy':h.side==='SELL'?'sell':'filled')+'">'+h.side+'</span> <span class="pill limit">'+esc(h.kind||'')+'</span></td><td>'+esc(h.sym.toUpperCase())+'/AUD</td><td class="num">'+qtyFmt(h.qty)+'</td><td class="num">'+priceFmt(h.price)+'</td><td class="num">'+money(h.total)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No trades yet.</p>';
+}
+function dl(name,rows){const blob=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();}
+function downloadCSV(){dl('garland-demo-trades.csv',[['time','side','type','pair','amount','price_aud','total_aud']].concat(acct.history.map(h=>[new Date(h.t).toISOString(),h.side,h.kind||'',h.sym.toUpperCase()+'/AUD',h.qty,h.price,h.total])));}
+function downloadTaxCSV(){
+  const buys=acct.history.filter(h=>h.side==='BUY'), sells=acct.history.filter(h=>h.side==='SELL');
+  const bTot=buys.reduce((s,h)=>s+h.total,0), sTot=sells.reduce((s,h)=>s+h.total,0);
+  dl('garland-demo-tax-summary.csv',[['Garland Exchange — tax summary (demo, indicative only, not tax advice)'],['generated',new Date().toISOString()],['total_buys_aud',bTot.toFixed(2)],['total_sells_aud',sTot.toFixed(2)],['buy_trades',buys.length],['sell_trades',sells.length],[],['time','side','type','pair','amount','price_aud','total_aud']].concat(acct.history.map(h=>[new Date(h.t).toISOString(),h.side,h.kind||'',h.sym.toUpperCase()+'/AUD',h.qty,h.price,h.total])));
+}
+function downloadWithdrawCSV(){dl('garland-demo-withdrawals.csv',[['time','kind','method','destination','amount','fee_aud','status']].concat(wds.map(w=>[new Date(w.t).toISOString(),w.kind,w.method||'',w.dest||'',w.kind==='AUD'?w.aud:w.qty,(w.feeAud||0).toFixed(2),w.status])));}
+function downloadAllCSV(){downloadCSV();setTimeout(downloadTaxCSV,150);setTimeout(downloadWithdrawCSV,300);}
+(function(){const root=document.documentElement;try{const s=localStorage.getItem('garland_theme');if(s)root.setAttribute('data-theme',s);}catch(e){}
+$('themeBtn').onclick=()=>{const n=root.getAttribute('data-theme')==='light'?'dark':'light';root.setAttribute('data-theme',n);try{localStorage.setItem('garland_theme',n);}catch(e){}};
+document.addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'))return;if(e.key.toLowerCase()==='t')$('themeBtn').click();});})();
+load();setInterval(load,45000);
+setInterval(()=>{tickPrices();render();const st=$('status');if(st)st.textContent=(demoMode?'● LIVE · demo A$ prices • ':'● LIVE AUD • ')+new Date().toLocaleTimeString('en-AU');},1000);
+setInterval(updateClock,1000);updateClock();
+</script>
+</body>
+</html>
