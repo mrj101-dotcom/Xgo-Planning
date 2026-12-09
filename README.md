@@ -46,9 +46,10 @@ No dead links: every nav item and tab goes somewhere real.
 ## Features
 
 - **Binance-style trading layout** — dark theme (`#0B0E11` / `#1E2329`, yellow `#F0B90B` accent), green-and-gold Aussie touches, top ticker bar, left market list, centre chart, right order book + trade panel, bottom orders / history / portfolio tabs.
-- **Candlestick charts** — OHLC candles with volume, timeframes 1m / 15m / 1H / 4H / 1D, 24h high, low, change and volume.
-- **Live order book** — asks in red on top, bids in green below, spread, depth bars, updating every few seconds.
-- **Recent trades feed** — live demo trade feed for the selected pair.
+- **Live market, Binance-style** — prices tick every 2.5 seconds around the real CoinGecko AUD price (CoinGecko refreshes in the background every 45s), with a pulsing LIVE dot, a live clock and a scrolling ticker strip. Prices flash green on up / red on down with ▲/▼ arrows. 24h change, high, low and volume all move consistently with the price — no contradicting numbers.
+- **Candlestick charts** — OHLC candles with volume bars, MA7 / MA25 moving-average lines, timeframes 1m / 15m / 1H / 4H / 1D, 24h high, low, change and volume. The current candle updates live every tick and a new candle forms about every minute.
+- **Live order book** — 12 asks in red on top, 12 bids in green below, cumulative depth bars, spread in A$ and basis points. Spreads are realistic per coin: tight for BTC (2 bps) and ETH (3 bps), wider for small coins (up to 32 bps). The book reshuffles every 2.5 seconds.
+- **Recent trades feed** — a new trade streams in every few seconds, newest at top, green for buys / red for sells, with realistic A$50–A$5,000 trade sizes. Click a trade or a book row to fill that price into the Limit form.
 - **Market & limit orders** — buy / sell, amount slider (0–100%), amount in coins or total in AUD, live order preview. Limit orders sit in Open Orders and fill automatically when the price reaches them.
 - **Portfolio & P/L** — holdings with average buy price, unrealised P/L, cash, total account value and return vs the A$10,000 start.
 - **Wallets (demo)** — per-coin demo wallets, demo deposit / withdrawal of virtual AUD, and a reset button.

@@ -122,7 +122,22 @@ footer b{color:var(--muted)}
 .trade-grid,.bottom{animation:fadeUp .45s ease both}
 .logo{animation:pulseGold 3s infinite}
 .flash-up{animation:flashUp .6s ease}
-@keyframes flashUp{from{background:rgba(14,203,129,.25)}to{background:transparent}}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#0ecb81;margin-right:6px;animation:livePulse 1.4s infinite}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(14,203,129,.55)}70%{box-shadow:0 0 0 7px rgba(14,203,129,0)}100%{box-shadow:0 0 0 0 rgba(14,203,129,0)}}
+.live-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:800;color:#0ecb81;border:1px solid #14532d;background:#0d2b1f;padding:4px 9px;border-radius:4px;white-space:nowrap}
+.live-clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:11px;font-weight:700}
+.flash-up{animation:flashUp .7s ease}
+.flash-down{animation:flashDown .7s ease}
+@keyframes flashUp{from{background:rgba(14,203,129,.28)}to{background:transparent}}
+@keyframes flashDown{from{background:rgba(246,70,93,.28)}to{background:transparent}}
+tr.trade-new{animation:tradeIn .4s ease}
+@keyframes tradeIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.live-strip{background:#0b0e11;border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap}
+.live-strip-in{display:inline-block;padding:6px 0;animation:stripScroll 45s linear infinite;font-size:12px}
+@keyframes stripScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.live-strip span{margin-right:28px;font-variant-numeric:tabular-nums}
+.ma-legend{font-size:11px;color:var(--muted)}
+.ma-legend b.ma7{color:#f0b90b}.ma-legend b.ma25{color:#8067dc}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal.open{display:flex}
 .modal-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:560px;width:100%;padding:24px;animation:fadeUp .3s ease}
@@ -154,9 +169,11 @@ kbd{background:var(--panel3);border:1px solid var(--line);border-radius:4px;padd
   <div class="tick-stat">24h Low<b id="statLow">—</b></div>
   <div class="tick-stat">24h Volume (<span id="volSym">BTC</span>)<b id="statVol">—</b></div>
   <div class="tick-stat">Market Cap<b id="statMcap">—</b></div>
+  <div><span class="live-badge"><span class="live-dot"></span>LIVE</span><br><span class="live-clock" id="liveClock">--:--:--</span></div>
   <div class="mini-ticks" id="miniTicks"></div>
 </div></div>
 
+<div class="live-strip"><div class="live-strip-in" id="liveStrip"></div></div>
 <div class="wrap">
   <div class="trade-grid">
     <!-- LEFT: markets -->
@@ -294,6 +311,54 @@ function demoCoins(){return DEMO.map((d,i)=>{const base=d[3];const spark=[];let 
   return {id:d[0],name:d[1],symbol:d[2],image:'',market_cap_rank:i+1,current_price:base,
     price_change_percentage_24h:d[4],market_cap:d[5],total_volume:d[6],sparkline_in_7d:{price:spark}};});}
 function seedRand(seed){let s=seed;return ()=>{s=(s*9301+49297)%233280;return s/233280;};}
+/* ---- LIVE ENGINE: CoinGecko AUD is the anchor; prices random-walk around it ----
+   Volatility is per-coin (tight for BTC/ETH, wider for small coins), mean-reverting
+   to the anchor so numbers stay believable, never a repeating pattern. */
+let live={}, prevP={}, tickCount=0;
+function randn(){return (Math.random()+Math.random()+Math.random()-1.5)/1.5;}
+function volFor(id){if(id==='bitcoin')return 0.00035;if(id==='ethereum')return 0.00045;if(id==='tether'||id==='usd-coin')return 0.00004;if(['solana','ripple','binancecoin'].includes(id))return 0.0007;return 0.0011;}
+function spreadBps(id){if(id==='bitcoin')return 2;if(id==='ethereum')return 3;if(['solana','ripple','binancecoin','tether','usd-coin'].includes(id))return 5;if(['cardano','dogecoin','chainlink','litecoin','avalanche-2','polkadot'].includes(id))return 9;if(['near','tron','stellar','bitcoin-cash','uniswap'].includes(id))return 16;return 32;}
+function tradeSizeFor(c){const aud=50*Math.pow(10,Math.random()*2);return aud/c.current_price;} /* realistic trade: A$50–A$5,000 worth */
+function initLive(){
+  coins.forEach(c=>{
+    const chg=c.price_change_percentage_24h||0;
+    const open=c.current_price/(1+chg/100);
+    live[c.id]={anchor:c.current_price,open24:open,
+      high24:Math.max(c.current_price,open)*1.002,low24:Math.min(c.current_price,open)*0.998,
+      vol24:c.total_volume||c.current_price*1000,supply:(c.market_cap&&c.current_price)?c.market_cap/c.current_price:0};
+    prevP[c.id]=c.current_price;
+  });
+}
+function updateClock(){const el=$('liveClock');if(el)el.textContent=new Date().toLocaleTimeString('en-AU');}
+function updateStrip(){
+  const el=$('liveStrip');if(!el||!coins.length)return;
+  const one=coins.map(c=>{const d=(c.current_price-(prevP[c.id]||c.current_price));const a=d>0?'▲':d<0?'▼':'·';return '<span><b>'+esc(c.symbol.toUpperCase())+'/AUD</b> '+priceFmt(c.current_price)+' <span class="'+((c.price_change_percentage_24h||0)>=0?'up':'down')+'">'+a+' '+pctFmt(c.price_change_percentage_24h||0)+'</span></span>';}).join('');
+  el.innerHTML=one+one;
+}
+function updateLiveCandle(){
+  const x=coinById(selectedId);if(!x||!candles.length)return;
+  const last=candles[candles.length-1];
+  last.c=x.current_price;last.h=Math.max(last.h,x.current_price);last.l=Math.min(last.l,x.current_price);last.v+=tradeSizeFor(x)*x.current_price;
+  tickCount++;
+  if(tickCount%24===0){candles.push({o:last.c,h:last.c,l:last.c,c:last.c,v:0});if(candles.length>42)candles.shift();}
+}
+function tickLive(){
+  coins.forEach(c=>{
+    const st=live[c.id];if(!st)return;
+    prevP[c.id]=c.current_price;
+    const drift=randn()*volFor(c.id)+(st.anchor-c.current_price)/c.current_price*0.03;
+    const jump=Math.random()<0.02?randn()*0.0015:0;
+    c.current_price=Math.max(c.current_price*(1+drift+jump),c.current_price*0.5);
+    st.high24=Math.max(st.high24,c.current_price);st.low24=Math.min(st.low24,c.current_price);
+    const tv=tradeSizeFor(c)*c.current_price*(0.5+Math.random());
+    st.vol24+=tv;c.total_volume=st.vol24;
+    if(st.supply)c.market_cap=st.supply*c.current_price;
+    c.price_change_percentage_24h=(c.current_price-st.open24)/st.open24*100;
+    const sp=c.sparkline_in_7d&&c.sparkline_in_7d.price;if(sp){sp.push(c.current_price);sp.shift();}
+  });
+  updateLiveCandle();checkLimitOrders();render();drawChart();renderBook();pushRecent();updateStrip();
+  $('status').textContent=(demoMode?'● LIVE · demo A$ prices • ':'● LIVE AUD • ')+new Date().toLocaleTimeString('en-AU');
+}
 
 async function load(){
   $('status').textContent='Loading A$ prices…';
@@ -301,11 +366,11 @@ async function load(){
     const m=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=aud&order=market_cap_desc&per_page=20&page=1&sparkline=true&price_change_percentage=24h')
       .then(r=>{if(!r.ok)throw new Error('CoinGecko busy ('+r.status+')');return r.json();});
     if(!Array.isArray(m)||!m.length) throw new Error('Empty price feed');
-    coins=m.filter(c=>ALLOWED_AU.includes(c.id)); demoMode=false;
+    coins=m.filter(c=>ALLOWED_AU.includes(c.id)); demoMode=false; initLive();
     $('feedBadge').textContent='Live · CoinGecko AUD';
     $('status').textContent='● Live AUD • '+new Date().toLocaleTimeString('en-AU');
   }catch(e){
-    coins=demoCoins(); demoMode=true;
+    coins=demoCoins(); demoMode=true; initLive();
     $('feedBadge').textContent='Demo prices (AUD)';
     $('status').textContent='● Demo A$ prices — live feed busy. Tap Refresh to retry live.';
   }
@@ -349,6 +414,16 @@ function drawChart(){
     // volume
     ctx.globalAlpha=0.45; ctx.fillRect(cx-bw*0.32,chartH+6,bw*0.64,(c.v/volMax)*(H-chartH-14)); ctx.globalAlpha=1;
   });
+  // MA7 (yellow) and MA25 (purple) — Binance-style moving averages
+  const closes=candles.map(c=>c.c);
+  [[7,'#f0b90b'],[25,'#8067dc']].forEach(([n,col])=>{
+    ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.beginPath();let started=false;
+    closes.forEach((_,i)=>{if(i<n-1)return;const avg=closes.slice(i-n+1,i+1).reduce((a,b)=>a+b,0)/n;const cx=i*bw+bw/2,cy=chartH-((avg-min)/(max-min))*chartH;if(!started){ctx.moveTo(cx,cy);started=true;}else ctx.lineTo(cx,cy);});
+    ctx.stroke();
+  });
+  const ma7=closes.length>=7?closes.slice(-7).reduce((a,b)=>a+b,0)/7:null;
+  const ma25=closes.length>=25?closes.slice(-25).reduce((a,b)=>a+b,0)/25:null;
+  $('chartMeta').innerHTML+='<span class="ma-legend">MA7 <b class="ma7">'+(ma7?priceFmt(ma7):'—')+'</b> · MA25 <b class="ma25">'+(ma25?priceFmt(ma25):'—')+'</b></span>';
   // last price line
   const last=candles[candles.length-1], ly=chartH-((last.c-min)/(max-min))*chartH;
   ctx.strokeStyle=last.c>=last.o?'#0ecb81':'#f6465d'; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(0,ly); ctx.lineTo(W,ly); ctx.stroke(); ctx.setLineDash([]);
@@ -366,7 +441,7 @@ function render(){
   $('tbody').innerHTML=list.map((x,i)=>'<tr class="row'+(x.id===selectedId?' sel':'')+'" onclick="pick(\''+x.id+'\')">'
     +'<td><button class="star '+(watch.has(x.id)?'on':'')+'" onclick="event.stopPropagation();toggleWatch(\''+x.id+'\')">★</button></td>'
     +'<td><div class="coin"><span class="ic">'+esc(x.symbol.slice(0,1).toUpperCase())+'</span><div><div>'+esc(x.name)+'</div><div class="sym">'+esc(x.symbol)+'/AUD</div></div></div></td>'
-    +'<td class="num">'+priceFmt(x.current_price)+'</td>'
+    +'<td class="num '+(x.current_price>(prevP[x.id]||x.current_price)?'flash-up':x.current_price<(prevP[x.id]||x.current_price)?'flash-down':'')+'">'+(x.current_price>(prevP[x.id]||x.current_price)?'▲ ':x.current_price<(prevP[x.id]||x.current_price)?'▼ ':'')+priceFmt(x.current_price)+'</td>'
     +'<td class="num '+((x.price_change_percentage_24h||0)>=0?'up':'down')+'">'+(x.price_change_percentage_24h==null?'—':pctFmt(x.price_change_percentage_24h))+'</td></tr>').join('')
     ||'<tr><td colspan="4">No AU-allowed pairs match your search.</td></tr>';
   $('miniTicks').innerHTML=coins.slice(0,8).map(x=>'<span class="mini" onclick="pick(\''+x.id+'\')"><b>'+esc(x.symbol.toUpperCase())+'/AUD</b>'+priceFmt(x.current_price)+' <span class="'+((x.price_change_percentage_24h||0)>=0?'up':'down')+'">'+pctFmt(x.price_change_percentage_24h||0)+'</span></span>').join('');
@@ -374,11 +449,12 @@ function render(){
   if(x){
     $('pairName').textContent=x.symbol.toUpperCase()+'/AUD';
     $('pairPrice').textContent=priceFmt(x.current_price);
+    const pp=$('pairPrice');const dir=x.current_price>(prevP[x.id]||x.current_price)?'flash-up':x.current_price<(prevP[x.id]||x.current_price)?'flash-down':'';if(dir){pp.classList.remove('flash-up','flash-down');void pp.offsetWidth;pp.classList.add(dir);}
     const chg=$('pairChg'); chg.textContent=pctFmt(x.price_change_percentage_24h||0); chg.className=(x.price_change_percentage_24h||0)>=0?'up':'down';
     $('statChg').innerHTML='<span class="'+((x.price_change_percentage_24h||0)>=0?'up':'down')+'">'+pctFmt(x.price_change_percentage_24h||0)+'</span>';
-    const spark=x.sparkline_in_7d?x.sparkline_in_7d.price:[];
-    $('statHigh').textContent=spark.length?priceFmt(Math.max(...spark)):priceFmt(x.current_price*1.03);
-    $('statLow').textContent=spark.length?priceFmt(Math.min(...spark)):priceFmt(x.current_price*0.97);
+    const st=live[x.id];
+    $('statHigh').textContent=st?priceFmt(st.high24):priceFmt(x.current_price*1.03);
+    $('statLow').textContent=st?priceFmt(st.low24):priceFmt(x.current_price*0.97);
     $('statVol').textContent=x.total_volume?Number(x.total_volume).toLocaleString('en-AU',{maximumFractionDigits:0}):'—';
     $('volSym').textContent=x.symbol.toUpperCase();
     $('statMcap').textContent=big(x.market_cap);
@@ -393,15 +469,15 @@ function pick(id){selectedId=id;buildCandles();render();drawChart();renderBook()
 /* ---- order book (demo, depth bars) ---- */
 function renderBook(){
   const x=coinById(selectedId); if(!x)return;
-  const p=x.current_price, rnd=seedRand(x.symbol.length*7919+Math.floor(Date.now()/15000));
-  const mk=(dir)=>{let rows=[],cum=0;for(let i=0;i<8;i++){const px=p*(1+dir*(0.0004+i*0.0009+rnd()*0.0004));const amt=(0.02+rnd()*1.8)*(p>1000?1:10);cum+=amt*px;rows.push({px,amt,total:cum});}return rows;};
+  const p=x.current_price, bps=spreadBps(x.id)/10000, half=p*bps/2;
+  const mk=(dir)=>{let rows=[],cum=0;for(let i=0;i<12;i++){const px=p+dir*(half+i*p*bps*0.6+Math.random()*p*bps*0.3);const amt=(300+Math.random()*2500)/px*(1+i*0.15);cum+=amt*px;rows.push({px,amt,total:cum});}return rows;};
   const asks=mk(1).reverse(), bids=mk(-1);
   const maxT=Math.max(asks[asks.length-1].total,bids[bids.length-1].total);
   $('asks').innerHTML=asks.map(r=>'<div class="book-row" style="cursor:pointer" title="Click to use this price" onclick="useBookPrice('+r.px+')"><span class="depth" style="width:'+(r.total/maxT*100).toFixed(1)+'%"></span><span class="p">'+priceFmt(r.px)+'</span><span style="text-align:right">'+qtyFmt(r.amt)+'</span><span style="text-align:right">'+money(r.total)+'</span></div>').join('');
   $('bids').innerHTML=bids.map(r=>'<div class="book-row bid" style="cursor:pointer" title="Click to use this price" onclick="useBookPrice('+r.px+')"><span class="depth" style="width:'+(r.total/maxT*100).toFixed(1)+'%"></span><span class="p">'+priceFmt(r.px)+'</span><span style="text-align:right">'+qtyFmt(r.amt)+'</span><span style="text-align:right">'+money(r.total)+'</span></div>').join('');
   const mid=(asks[asks.length-1].px+bids[0].px)/2;
   $('spreadPrice').innerHTML=priceFmt(mid)+' <span class="'+((x.price_change_percentage_24h||0)>=0?'up':'down')+'">'+pctFmt(x.price_change_percentage_24h||0)+'</span>';
-  $('spreadVal').textContent='Spread '+priceFmt(asks[asks.length-1].px-bids[0].px);
+  $('spreadVal').textContent='Spread '+priceFmt(asks[asks.length-1].px-bids[0].px)+' ('+(spreadBps(x.id))+' bps)';
 }
 function useBookPrice(px){setType('limit');$('limitPrice').value=px.toFixed(px<10?4:2);updatePreview();showMsg('Limit price set to '+priceFmt(px)+' — enter an amount and place the order.');}
 window.useBookPrice=useBookPrice;
@@ -409,10 +485,10 @@ window.useBookPrice=useBookPrice;
 function seedRecent(){recentFeed=[];for(let i=0;i<10;i++)pushRecent(true);}
 function pushRecent(initial){
   const x=coinById(selectedId); if(!x)return;
-  const px=x.current_price*(1+(Math.random()-0.5)*0.002);
-  recentFeed.unshift({px,amt:Math.random()*0.9+0.01,side:Math.random()>0.5?'BUY':'SELL',t:Date.now()-(initial?Math.random()*60000:0)});
+  const px=x.current_price*(1+(Math.random()-0.5)*0.001);
+  recentFeed.unshift({px,amt:tradeSizeFor(x),side:Math.random()>0.5?'BUY':'SELL',t:Date.now()-(initial?Math.random()*60000:0)});
   recentFeed=recentFeed.slice(0,12);
-  $('recentTrades').innerHTML=recentFeed.map(r=>'<tr style="cursor:pointer" title="Click to use this price" onclick="useBookPrice('+r.px+')"><td class="'+(r.side==='BUY'?'up':'down')+'">'+priceFmt(r.px)+'</td><td class="num">'+qtyFmt(r.amt)+'</td><td class="num">'+new Date(r.t).toLocaleTimeString('en-AU')+'</td></tr>').join('');
+  $('recentTrades').innerHTML=recentFeed.map((r,i)=>'<tr class="'+(i===0?'trade-new':'')+'" style="cursor:pointer" title="Click to use this price" onclick="useBookPrice('+r.px+')"><td class="'+(r.side==='BUY'?'up':'down')+'">'+priceFmt(r.px)+'</td><td class="num">'+qtyFmt(r.amt)+'</td><td class="num">'+new Date(r.t).toLocaleTimeString('en-AU')+'</td></tr>').join('');
 }
 
 /* ---- trading: market + limit, spot only, no leverage ---- */
@@ -567,8 +643,9 @@ window.pick=pick; window.toggleWatch=toggleWatch; window.cancelOrder=cancelOrder
 setType('limit'); setSide('buy');
 (function(){try{const pair=new URLSearchParams(location.search).get('pair');if(pair&&ALLOWED_AU.includes(pair))selectedId=pair;}catch(e){}})();
 load();
-setInterval(load,60000);
-setInterval(()=>{jitterDemo();pushRecent();renderBook();},4000);
+setInterval(load,45000);
+setInterval(tickLive,2500);
+setInterval(updateClock,1000);updateClock();
 </script>
 
 <script>

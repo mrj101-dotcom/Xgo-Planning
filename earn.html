@@ -46,6 +46,17 @@ footer{max-width:1100px;margin:0 auto;padding:0 16px 28px;color:var(--muted2);fo
 [data-theme="light"] .nav{background:#fff}
 [data-theme="light"] tr.row:hover{background:#eef1f4}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#0ecb81;margin-right:6px;animation:livePulse 1.4s infinite}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(14,203,129,.55)}70%{box-shadow:0 0 0 7px rgba(14,203,129,0)}100%{box-shadow:0 0 0 0 rgba(14,203,129,0)}}
+.live-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:800;color:#0ecb81;border:1px solid #14532d;background:#0d2b1f;padding:4px 9px;border-radius:4px;white-space:nowrap}
+.live-clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:11px;font-weight:700}
+.flash-up{animation:flashUp .7s ease}.flash-down{animation:flashDown .7s ease}
+@keyframes flashUp{from{background:rgba(14,203,129,.28)}to{background:transparent}}
+@keyframes flashDown{from{background:rgba(246,70,93,.28)}to{background:transparent}}
+.live-strip{background:#0b0e11;border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap}
+.live-strip-in{display:inline-block;padding:6px 0;animation:stripScroll 45s linear infinite;font-size:12px}
+@keyframes stripScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.live-strip span{margin-right:28px;font-variant-numeric:tabular-nums}
 .wrap{animation:fadeUp .45s ease both}
 </style>
 </head>
@@ -57,7 +68,8 @@ footer{max-width:1100px;margin:0 auto;padding:0 16px 28px;color:var(--muted2);fo
 </div></header>
 <div class="wrap">
   <h1>Earn</h1>
-  <p class="sub">Demo staking — stake coins you already hold in this demo and watch simulated rewards build up. No real coins, no real rewards, no lock-up. <span id="status">Loading A$ prices…</span></p>
+  <p class="sub">Demo staking — stake coins you already hold in this demo and watch simulated rewards build up. No real coins, no real rewards, no lock-up. <span class="live-badge"><span class="live-dot"></span>LIVE</span> <span class="live-clock" id="liveClock">--:--:--</span> · <span id="status">Loading A$ prices…</span></p>
+  <div class="live-strip"><div class="live-strip-in" id="liveStrip"></div></div>
   <div class="summary" id="summary"></div>
   <div class="card">
     <h3 style="margin-top:0">Stake a coin</h3>
@@ -90,6 +102,16 @@ const APY={solana:5.2,ethereum:3.8,cardano:3.1,polkadot:8.5,near:6.4,tron:4.1,av
 const DEMO=[['bitcoin','Bitcoin','btc',73500],['ethereum','Ethereum','eth',2280],['solana','Solana','sol',92.5],['cardano','Cardano','ada',0.52],['polkadot','Polkadot','dot',3.85],['near','NEAR Protocol','near',3.4],['tron','TRON','trx',0.44],['avalanche-2','Avalanche','avax',16.8],['chainlink','Chainlink','link',35.2],['ripple','XRP','xrp',1.22],['dogecoin','Dogecoin','doge',0.21],['litecoin','Litecoin','ltc',162]];
 const ALLOWED_AU=['bitcoin','ethereum','solana','cardano','polkadot','near','tron','avalanche-2','chainlink','ripple','dogecoin','litecoin'];
 let coins=[], demoMode=false;
+function randn(){return (Math.random()+Math.random()+Math.random()-1.5)/1.5;}
+function volFor(id){if(id==='bitcoin')return 0.00035;if(id==='ethereum')return 0.00045;if(id==='tether'||id==='usd-coin')return 0.00004;if(['solana','ripple','binancecoin'].includes(id))return 0.0007;return 0.0011;}
+let live={}, prevP={};
+function initLive(){coins.forEach(c=>{const chg=c.price_change_percentage_24h||0;const open=c.current_price/(1+chg/100);live[c.id]={anchor:c.current_price,open24:open,high24:Math.max(c.current_price,open)*1.002,low24:Math.min(c.current_price,open)*0.998,vol24:c.total_volume||c.current_price*1000,supply:(c.market_cap&&c.current_price)?c.market_cap/c.current_price:0};prevP[c.id]=c.current_price;});}
+function tickPrices(){coins.forEach(c=>{const st=live[c.id];if(!st)return;prevP[c.id]=c.current_price;const drift=randn()*volFor(c.id)+(st.anchor-c.current_price)/c.current_price*0.03;const jump=Math.random()<0.02?randn()*0.0015:0;c.current_price=Math.max(c.current_price*(1+drift+jump),c.current_price*0.5);st.high24=Math.max(st.high24,c.current_price);st.low24=Math.min(st.low24,c.current_price);st.vol24+=c.current_price*(20+Math.random()*800);c.total_volume=st.vol24;if(st.supply)c.market_cap=st.supply*c.current_price;if(c.price_change_percentage_24h!=null)c.price_change_percentage_24h=(c.current_price-st.open24)/st.open24*100;});}
+function updateClock(){const el=$('liveClock');if(el)el.textContent=new Date().toLocaleTimeString('en-AU');}
+function updateStrip(){const el=$('liveStrip');if(!el||!coins.length)return;const one=coins.map(c=>{const d=c.current_price-(prevP[c.id]||c.current_price);const a=d>0?'▲':d<0?'▼':'·';return '<span><b>'+esc(c.symbol.toUpperCase())+'/AUD</b> '+priceFmt(c.current_price)+' <span class="'+((c.price_change_percentage_24h||0)>=0?'up':'down')+'">'+a+' '+pctFmt(c.price_change_percentage_24h||0)+'</span></span>';}).join('');el.innerHTML=one+one;}
+function flashCls(c){return c.current_price>(prevP[c.id]||c.current_price)?'flash-up':c.current_price<(prevP[c.id]||c.current_price)?'flash-down':'';}
+function arrowFor(c){return c.current_price>(prevP[c.id]||c.current_price)?'▲ ':c.current_price<(prevP[c.id]||c.current_price)?'▼ ':'';}
+
 let acct=loadAcct(), stakes=loadStakes();
 function loadAcct(){try{const a=JSON.parse(localStorage.getItem(KEY));if(a&&typeof a.cash==='number'&&a.positions&&Array.isArray(a.history))return a;}catch(e){}return {cash:START,positions:{},history:[],orders:[]};}
 function saveAcct(){localStorage.setItem(KEY,JSON.stringify(acct));}
@@ -102,11 +124,12 @@ function earned(s){const mins=(Date.now()-s.t)/60000;return s.qty*(apyFor(s.coin
 async function load(){
   $('status').textContent='Loading A$ prices…';
   try{const m=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=aud&order=market_cap_desc&per_page=30&page=1').then(r=>{if(!r.ok)throw new Error('busy');return r.json();});
-    if(!Array.isArray(m)||!m.length)throw new Error('empty');coins=m.filter(c=>ALLOWED_AU.includes(c.id));demoMode=false;$('status').textContent='● Live AUD • '+new Date().toLocaleTimeString('en-AU');}
-  catch(e){coins=demoCoins();demoMode=true;$('status').textContent='● Demo A$ prices — live feed busy.';}
+    if(!Array.isArray(m)||!m.length)throw new Error('empty');coins=m.filter(c=>ALLOWED_AU.includes(c.id));demoMode=false;initLive();$('status').textContent='● Live AUD • '+new Date().toLocaleTimeString('en-AU');}
+  catch(e){coins=demoCoins();demoMode=true;initLive();$('status').textContent='● Demo A$ prices — live feed busy.';}
   render();
 }
 function render(){
+  const _sel=$('stakeCoin')?$('stakeCoin').value:null;const _amt=$('stakeAmt')?$('stakeAmt').value:null;
   let stakedVal=0, rewardsVal=0;
   stakes.forEach(s=>{const c=coinById(s.coin);if(!c)return;stakedVal+=s.qty*c.current_price;rewardsVal+=earned(s)*c.current_price;});
   $('summary').innerHTML='<div class="stat"><span>Total staked (AUD)</span><b>'+money(stakedVal)+'</b></div><div class="stat"><span>Rewards earned so far</span><b class="up">'+money(rewardsVal)+'</b></div><div class="stat"><span>Open stakes</span><b>'+stakes.length+'</b></div><div class="stat"><span>Cash (AUD)</span><b>'+money(acct.cash)+'</b></div>';
@@ -116,7 +139,8 @@ function render(){
   $('stakes').innerHTML=stakes.length?'<table><thead><tr><th>Coin</th><th class="num">Staked</th><th class="num">APY</th><th class="num">Rewards earned</th><th class="num">Value (AUD)</th><th></th></tr></thead><tbody>'
     +stakes.map(s=>{const c=coinById(s.coin);if(!c)return '';const e=earned(s);return '<tr><td><div class="coin"><span class="ic">'+esc(c.symbol.slice(0,1).toUpperCase())+'</span><div><div>'+esc(c.name)+'</div><div class="sym">'+esc(c.symbol)+'/AUD</div></div></div></td><td class="num">'+qtyFmt(s.qty)+' '+esc(c.symbol.toUpperCase())+'</td><td class="num">'+apyFor(s.coin).toFixed(1)+'%</td><td class="num up">+'+qtyFmt(e)+' '+esc(c.symbol.toUpperCase())+' ('+money(e*c.current_price)+')</td><td class="num">'+money((s.qty+e)*c.current_price)+'</td><td style="text-align:right"><button class="ghost" onclick="unstake('+s.id+')">Unstake</button></td></tr>';}).join('')+'</tbody></table>'
     :'<p class="note">No stakes yet. Buy a coin in Trade, then stake it here.</p>';
-  $('tbody').innerHTML=coins.map(c=>{const p=acct.positions[c.id];const qty=p?p.qty:0;const apy=apyFor(c.id);return '<tr class="row" onclick="pickStake(\''+c.id+'\')"><td><div class="coin"><span class="ic">'+esc(c.symbol.slice(0,1).toUpperCase())+'</span><div><div>'+esc(c.name)+'</div><div class="sym">'+esc(c.symbol)+'/AUD</div></div></div></td><td class="num">'+apy.toFixed(1)+'%</td><td class="num">'+qtyFmt(qty)+' '+esc(c.symbol.toUpperCase())+'</td><td class="num">'+money(qty*c.current_price*apy/100)+'</td><td style="text-align:right"><a href="index.html?pair='+c.id+'">Trade →</a></td></tr>';}).join('');
+  $('tbody').innerHTML=coins.map(c=>{const p=acct.positions[c.id];const qty=p?p.qty:0;const apy=apyFor(c.id);return '<tr class="row" onclick="pickStake(\''+c.id+'\')"><td><div class="coin"><span class="ic">'+esc(c.symbol.slice(0,1).toUpperCase())+'</span><div><div>'+esc(c.name)+'</div><div class="sym">'+esc(c.symbol)+'/AUD</div></div></div></td><td class="num">'+apy.toFixed(1)+'%</td><td class="num '+flashCls(c)+'">'+qtyFmt(qty)+' '+esc(c.symbol.toUpperCase())+'</td><td class="num">'+money(qty*c.current_price*apy/100)+'</td><td style="text-align:right"><a href="index.html?pair='+c.id+'">Trade →</a></td></tr>';}).join('');
+  if(_sel&&$('stakeCoin'))$('stakeCoin').value=_sel;if(_amt!==null&&$('stakeAmt'))$('stakeAmt').value=_amt;
 }
 function updateAvail(){const c=coinById($('stakeCoin').value);if(!c){$('stakeAvail').textContent='';return;}const p=acct.positions[c.id];$('stakeAvail').textContent='Available to stake: '+qtyFmt(p?p.qty:0)+' '+c.symbol.toUpperCase();}
 function showMsg(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'');m.style.display='block';}
@@ -142,7 +166,7 @@ $('stakeBtn').onclick=stake;$('stakeCoin').onchange=updateAvail;
 (function(){const root=document.documentElement;try{const s=localStorage.getItem('moelzy_theme');if(s)root.setAttribute('data-theme',s);}catch(e){}
 $('themeBtn').onclick=()=>{const n=root.getAttribute('data-theme')==='light'?'dark':'light';root.setAttribute('data-theme',n);try{localStorage.setItem('moelzy_theme',n);}catch(e){}};
 document.addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'))return;if(e.key.toLowerCase()==='t')$('themeBtn').click();});})();
-load();setInterval(render,30000);setInterval(load,60000);
+load();setInterval(load,45000);setInterval(()=>{tickPrices();render();updateStrip();$('status').textContent=(demoMode?'● LIVE · demo A$ prices • ':'● LIVE AUD • ')+new Date().toLocaleTimeString('en-AU');},2500);setInterval(updateClock,1000);updateClock();
 </script>
 </body>
 </html>
