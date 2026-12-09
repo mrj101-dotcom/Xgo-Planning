@@ -136,10 +136,10 @@ kbd{background:var(--panel3);border:1px solid var(--line);border-radius:4px;padd
 <div class="hero-strip"></div>
 <header class="nav"><div class="nav-in">
   <div class="logo">◈ MOELZY<span> EXCHANGE</span> <span style="font-size:11px;color:var(--green);letter-spacing:.08em">· AUSSIE · AUD</span></div>
-  <nav class="nav-links"><b>Trade</b><span>Markets</span><span>Futures</span><span>Earn</span><span>Wallet</span></nav>
+  <nav class="nav-links"><a href="index.html" style="color:var(--text);font-weight:800">Trade</a><a href="markets.html" style="color:var(--muted)">Markets</a><a href="futures.html" style="color:var(--muted)">Futures</a><a href="earn.html" style="color:var(--muted)">Earn</a><a href="wallet.html" style="color:var(--muted)">Wallet</a></nav>
   <div class="nav-right">
     <span class="demo-pill" title="Simulated trading with virtual funds only">DEMO · VIRTUAL FUNDS</span>
-    <select id="cur" aria-label="Currency"><option value="aud" selected>AUD $</option></select>
+    <span class="demo-pill" title="All prices in Australian dollars" style="color:var(--green);border-color:#14532d;background:#0d2b1f">AUD $</span>
     <button id="themeBtn" title="Toggle light / dark (T)">◐ Theme</button>
     <button id="walkBtn" title="Demo walkthrough (W)">▶ Try demo</button>
     <button id="refreshBtn">Refresh</button>
@@ -214,7 +214,7 @@ kbd{background:var(--panel3);border:1px solid var(--line);border-radius:4px;padd
         <div class="field"><label for="tAmt">Amount (<span id="amtSym">BTC</span>)</label><input id="tAmt" type="number" min="0" step="any" placeholder="0.00">
           <div class="avail" id="availLine">Available: —</div>
         </div>
-        <div class="field"><label for="fiatAmt">Total (in <span id="fiatSym">USD</span>) — optional, fills amount above</label><input id="fiatAmt" type="number" min="0" step="any" placeholder="e.g. 500"></div>
+        <div class="field"><label for="fiatAmt">Total (in <span id="fiatSym">AUD</span>) — optional, fills amount above</label><input id="fiatAmt" type="number" min="0" step="any" placeholder="e.g. 500"></div>
         <input type="range" id="pctSlider" min="0" max="100" value="0" step="25" aria-label="Percentage of balance">
         <div class="slider-row"><button data-pct="0">0%</button><button data-pct="25">25%</button><button data-pct="50">50%</button><button data-pct="75">75%</button><button data-pct="100">100%</button></div>
         <p class="note" id="preview">Enter an amount to preview the order.</p>
@@ -397,12 +397,14 @@ function renderBook(){
   const mk=(dir)=>{let rows=[],cum=0;for(let i=0;i<8;i++){const px=p*(1+dir*(0.0004+i*0.0009+rnd()*0.0004));const amt=(0.02+rnd()*1.8)*(p>1000?1:10);cum+=amt*px;rows.push({px,amt,total:cum});}return rows;};
   const asks=mk(1).reverse(), bids=mk(-1);
   const maxT=Math.max(asks[asks.length-1].total,bids[bids.length-1].total);
-  $('asks').innerHTML=asks.map(r=>'<div class="book-row"><span class="depth" style="width:'+(r.total/maxT*100).toFixed(1)+'%"></span><span class="p">'+priceFmt(r.px)+'</span><span style="text-align:right">'+qtyFmt(r.amt)+'</span><span style="text-align:right">'+money(r.total)+'</span></div>').join('');
-  $('bids').innerHTML=bids.map(r=>'<div class="book-row bid"><span class="depth" style="width:'+(r.total/maxT*100).toFixed(1)+'%"></span><span class="p">'+priceFmt(r.px)+'</span><span style="text-align:right">'+qtyFmt(r.amt)+'</span><span style="text-align:right">'+money(r.total)+'</span></div>').join('');
+  $('asks').innerHTML=asks.map(r=>'<div class="book-row" style="cursor:pointer" title="Click to use this price" onclick="useBookPrice('+r.px+')"><span class="depth" style="width:'+(r.total/maxT*100).toFixed(1)+'%"></span><span class="p">'+priceFmt(r.px)+'</span><span style="text-align:right">'+qtyFmt(r.amt)+'</span><span style="text-align:right">'+money(r.total)+'</span></div>').join('');
+  $('bids').innerHTML=bids.map(r=>'<div class="book-row bid" style="cursor:pointer" title="Click to use this price" onclick="useBookPrice('+r.px+')"><span class="depth" style="width:'+(r.total/maxT*100).toFixed(1)+'%"></span><span class="p">'+priceFmt(r.px)+'</span><span style="text-align:right">'+qtyFmt(r.amt)+'</span><span style="text-align:right">'+money(r.total)+'</span></div>').join('');
   const mid=(asks[asks.length-1].px+bids[0].px)/2;
   $('spreadPrice').innerHTML=priceFmt(mid)+' <span class="'+((x.price_change_percentage_24h||0)>=0?'up':'down')+'">'+pctFmt(x.price_change_percentage_24h||0)+'</span>';
   $('spreadVal').textContent='Spread '+priceFmt(asks[asks.length-1].px-bids[0].px);
 }
+function useBookPrice(px){setType('limit');$('limitPrice').value=px.toFixed(px<10?4:2);updatePreview();showMsg('Limit price set to '+priceFmt(px)+' — enter an amount and place the order.');}
+window.useBookPrice=useBookPrice;
 /* ---- recent trades feed (demo) ---- */
 function seedRecent(){recentFeed=[];for(let i=0;i<10;i++)pushRecent(true);}
 function pushRecent(initial){
@@ -410,7 +412,7 @@ function pushRecent(initial){
   const px=x.current_price*(1+(Math.random()-0.5)*0.002);
   recentFeed.unshift({px,amt:Math.random()*0.9+0.01,side:Math.random()>0.5?'BUY':'SELL',t:Date.now()-(initial?Math.random()*60000:0)});
   recentFeed=recentFeed.slice(0,12);
-  $('recentTrades').innerHTML=recentFeed.map(r=>'<tr><td class="'+(r.side==='BUY'?'up':'down')+'">'+priceFmt(r.px)+'</td><td class="num">'+qtyFmt(r.amt)+'</td><td class="num">'+new Date(r.t).toLocaleTimeString('en-AU')+'</td></tr>').join('');
+  $('recentTrades').innerHTML=recentFeed.map(r=>'<tr style="cursor:pointer" title="Click to use this price" onclick="useBookPrice('+r.px+')"><td class="'+(r.side==='BUY'?'up':'down')+'">'+priceFmt(r.px)+'</td><td class="num">'+qtyFmt(r.amt)+'</td><td class="num">'+new Date(r.t).toLocaleTimeString('en-AU')+'</td></tr>').join('');
 }
 
 /* ---- trading: market + limit, spot only, no leverage ---- */
@@ -512,13 +514,13 @@ function renderBottom(){
   }else if(bottomTab==='portfolio'){
     let holdTotal=0,costTotal=0;
     const rows=Object.entries(acct.positions).map(([id,pos])=>{const x=coinById(id);if(!x||pos.qty<=0)return '';const v=x.current_price*pos.qty,cost=pos.avg*pos.qty,pnl=v-cost;holdTotal+=v;costTotal+=cost;
-      return '<div class="hold"><span><b>'+esc(x.name)+'</b> <span class="sym">'+esc(x.symbol)+'/AUD</span><br><span class="note">'+qtyFmt(pos.qty)+' coins • avg '+priceFmt(pos.avg)+' • now '+priceFmt(x.current_price)+'</span></span><span style="text-align:right"><b>'+money(v)+'</b><br><span class="'+(pnl>=0?'up':'down')+'">'+(pnl>=0?'+':'')+money(pnl)+'</span></span></div>';}).join('');
+      return '<div class="hold" style="cursor:pointer" title="Click for '+esc(x.name)+' wallet detail" onclick="location.href=\'wallet.html?coin='+x.id+'\'"><span><b>'+esc(x.name)+'</b> <span class="sym">'+esc(x.symbol)+'/AUD</span><br><span class="note">'+qtyFmt(pos.qty)+' coins • avg '+priceFmt(pos.avg)+' • now '+priceFmt(x.current_price)+'</span></span><span style="text-align:right"><b>'+money(v)+'</b><br><span class="'+(pnl>=0?'up':'down')+'">'+(pnl>=0?'+':'')+money(pnl)+'</span><br><span class="note">View wallet →</span></span></div>';}).join('');
     const total=acct.cash+holdTotal,pnl=total-START;
     el.innerHTML='<p>Cash: <b>'+money(acct.cash)+'</b> &nbsp;•&nbsp; Holdings: <b>'+money(holdTotal)+'</b> &nbsp;•&nbsp; Total: <b>'+money(total)+'</b> &nbsp;•&nbsp; P/L: <b class="'+(pnl>=0?'up':'down')+'">'+(pnl>=0?'+':'')+money(pnl)+' ('+((pnl/START)*100).toFixed(2)+'%)</b> &nbsp;•&nbsp; Started: <b>A$10,000.00</b></p>'
       +(rows||'<p class="note">No holdings yet — buy a coin above to start.</p>');
   }else if(bottomTab==='wallets'){
-    const rows=Object.entries(acct.positions).map(([id,pos])=>{const x=coinById(id);if(!x)return '';return '<div class="hold"><span><b>'+esc(x.symbol.toUpperCase())+' Wallet</b><br><span class="wallet-addr">demo-'+esc(x.symbol)+'-1Moelzy'+esc(x.symbol.toUpperCase())+'0000000000000000000000 — NOT A REAL ADDRESS</span></span><span style="text-align:right"><b>'+qtyFmt(pos.qty)+' '+esc(x.symbol.toUpperCase())+'</b><br><span class="note">'+money(pos.qty*x.current_price)+'</span></span></div>';}).join('');
-    el.innerHTML='<p class="note">Demo wallets only — do not send real crypto to these addresses. AUD cash wallet: <b>'+money(acct.cash)+'</b></p>'
+    const rows=Object.entries(acct.positions).map(([id,pos])=>{const x=coinById(id);if(!x)return '';return '<div class="hold" style="cursor:pointer" title="Click for '+esc(x.name)+' wallet detail" onclick="location.href=\'wallet.html?coin='+x.id+'\'"><span><b>'+esc(x.symbol.toUpperCase())+' Wallet</b><br><span class="wallet-addr">demo-'+esc(x.symbol)+'-1Moelzy'+esc(x.symbol.toUpperCase())+'0000000000000000000000 — NOT A REAL ADDRESS</span></span><span style="text-align:right"><b>'+qtyFmt(pos.qty)+' '+esc(x.symbol.toUpperCase())+'</b><br><span class="note">'+money(pos.qty*x.current_price)+'</span><br><span class="note">View wallet →</span></span></div>';}).join('');
+    el.innerHTML='<p class="note">Demo wallets only — do not send real crypto to these addresses. <a href="wallet.html?coin=AUD">AUD cash wallet: <b>'+money(acct.cash)+'</b> →</a> &nbsp;•&nbsp; <a href="wallet.html">All wallets →</a></p>'
       +'<p><button class="ghost" onclick="demoDeposit()">+ Demo deposit A$1,000</button> <button class="ghost" onclick="demoWithdraw()">− Demo withdraw A$500</button> <button class="ghost" onclick="resetAccount()">Reset A$10,000</button></p>'
       +(rows||'<p class="note">No coin wallets with a balance yet.</p>');
   }
@@ -554,7 +556,6 @@ function setPct(p){
 $('q').oninput=render;
 $('refreshBtn').onclick=load;
 $('balanceBtn').onclick=()=>{bottomTab='portfolio';document.querySelectorAll('#bottomTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='portfolio'));renderBottom();};
-$('cur').onchange=()=>load();
 $('watchBtn').onclick=()=>{filterMode='watch';setFilterButtons();render();};
 $('topBtn').onclick=()=>{filterMode='top';setFilterButtons();render();};
 $('allBtn').onclick=()=>{filterMode='all';setFilterButtons();render();};
@@ -564,6 +565,7 @@ document.querySelectorAll('#bottomTabs button').forEach(b=>b.onclick=()=>{bottom
 window.pick=pick; window.toggleWatch=toggleWatch; window.cancelOrder=cancelOrder; window.downloadCSV=downloadCSV; window.demoDeposit=demoDeposit; window.demoWithdraw=demoWithdraw; window.resetAccount=resetAccount;
 
 setType('limit'); setSide('buy');
+(function(){try{const pair=new URLSearchParams(location.search).get('pair');if(pair&&ALLOWED_AU.includes(pair))selectedId=pair;}catch(e){}})();
 load();
 setInterval(load,60000);
 setInterval(()=>{jitterDemo();pushRecent();renderBook();},4000);

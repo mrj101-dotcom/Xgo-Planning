@@ -8,6 +8,21 @@ A Binance-style crypto exchange template, built for Australia. Candlestick chart
 
 **Demo only. No real money, no real trading, no real wallets.** Every trade uses A$10,000 of virtual funds and is saved in the browser only.
 
+## Navigation — every tab works
+
+No dead links: every nav item and tab goes somewhere real.
+
+| Where | What it does |
+| --- | --- |
+| **Trade** (`index.html`) | The trading screen — chart, order book, Buy/Sell, bottom tabs. Add `?pair=solana` to open straight onto SOL/AUD. |
+| **Markets** (`markets.html`) | Full list of every AU-allowed spot pair, sortable by price / 24h % / volume / market cap, with search, watchlist and top-movers filters. Click any pair to trade it. |
+| **Futures** (`futures.html`) | Honest placeholder, not a dead link: explains futures/perpetuals/leverage are disabled for Australia in this demo and links back to Spot trading, Markets and Earn. No futures trade can be placed. |
+| **Earn** (`earn.html`) | Demo staking — stake coins you hold at illustrative APYs, watch simulated rewards accrue, unstake to collect them. |
+| **Wallet** (`wallet.html`) | All demo wallets. Click any wallet for its detail page (`wallet.html?coin=BTC`): balance in coins and AUD, 24h change, price, average buy price, recent transactions for that coin, demo deposit/withdraw that actually updates the balance, and a clearly labelled demo address. AUD cash has its own detail page too (`wallet.html?coin=AUD`). |
+| Bottom tabs on Trade | Open Orders, Order History, Trade History, Portfolio and Wallets — all render real content. Clicking a portfolio holding or a wallet row opens that coin's wallet detail. |
+| Order book & recent trades | Clicking any order-book row or recent trade fills that price into the Limit order form. |
+| Landing page (`landing.html`) | Hero, features, ticker, how-it-works and what's-included, with links to Trade, Markets, Earn and Wallet. |
+
 > **Value pitch for buyers:** a complete, professional-looking exchange front end in a single HTML file — no build step, no server, no account needed. Open it and trade in five seconds. Customise the branding, coins and starting balance in minutes, then plug in a real backend / exchange API when you're ready. Ideal as a demo, a freelance portfolio piece, a white-label starting point, or a training tool.
 
 ## Screenshots
@@ -44,6 +59,10 @@ A Binance-style crypto exchange template, built for Australia. Candlestick chart
 - **Keyboard shortcuts** — `B` buy, `S` sell, `L` limit, `M` market, `R` refresh, `T` theme, `W` walkthrough, `1`–`5` timeframes, `Esc` close.
 - **Responsive** — desktop three-column trading layout, collapsing to two columns on tablet and one column on mobile.
 - **Landing page** — `landing.html`: hero, live A$ ticker, features showcase, how-it-works and what's-included, linking straight into the demo.
+- **Markets page** — `markets.html`: sortable full markets list; every row is a link into Trade.
+- **Wallet pages** — `wallet.html` + per-coin detail (`wallet.html?coin=BTC`): balances, transactions, demo deposit/withdraw that updates the balance.
+- **Earn page** — `earn.html`: demo staking with simulated APY rewards, stake/unstake that moves coins in and out of holdings.
+- **Futures page** — `futures.html`: explains futures are disabled for Australia and links back to Spot — no dead tab, no futures trade possible.
 
 ## Australian, AU-allowed spot only
 
@@ -102,6 +121,10 @@ Do **not** present this template as a production exchange. A real-money exchange
 .
 ├── index.html      # The full exchange (trading screen)
 ├── landing.html    # Sales / landing page
+├── markets.html    # Full markets list — click a pair to trade it
+├── wallet.html     # Wallets + per-coin detail (?coin=BTC)
+├── earn.html       # Demo staking
+├── futures.html    # Futures disabled for Australia — explainer page
 ├── README.md       # This file
 ├── LICENSE         # MIT licence
 └── .gitignore

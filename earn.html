@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earn — Moelzy Exchange</title>
+<meta name="description" content="Moelzy Exchange Earn — demo staking with pretend funds. Stake AU-allowed coins, earn simulated rewards. Demo only.">
+<style>
+:root{--bg:#0b0e11;--panel:#1e2329;--panel2:#181a20;--panel3:#2b3139;--line:#2b3139;--text:#eaecef;--muted:#848e9c;--muted2:#5e6673;--green:#0ecb81;--red:#f6465d;--yellow:#f0b90b}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+a{color:var(--yellow);text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.nav{background:var(--panel2);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.nav-in{max-width:1100px;margin:auto;padding:0 16px;height:56px;display:flex;gap:22px;align-items:center}
+.logo{font-size:20px;font-weight:900;color:var(--yellow);white-space:nowrap}.logo span{color:var(--text)}
+.nav-links{display:flex;gap:18px;font-weight:600}.nav-links a{color:var(--muted)}.nav-links a:hover,.nav-links a.on{color:var(--text)}
+.nav-right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.demo-pill{font-size:11px;font-weight:700;color:#c8a415;border:1px solid #4a3d08;background:#211b05;padding:4px 9px;border-radius:4px}
+.nav-right button{background:var(--panel3);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:13px}
+.wrap{max-width:1100px;margin:auto;padding:20px 16px 40px}
+h1{margin:6px 0 4px;font-size:26px}.sub{color:var(--muted);margin:0 0 18px;line-height:1.6}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat span{color:var(--muted);font-size:12px;display:block}.stat b{font-size:20px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;font-size:13px;border-bottom:1px solid #232932}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.row{cursor:pointer}tr.row:hover{background:#2a2f38}
+.coin{display:flex;gap:9px;align-items:center}
+.coin .ic{width:28px;height:28px;border-radius:50%;background:#474d57;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#fff}
+.sym{color:var(--muted);font-size:11px;text-transform:uppercase}
+.up{color:var(--green)}.down{color:var(--red)}
+.note{color:var(--muted);font-size:12px;line-height:1.6}
+.ghost{padding:9px 13px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:700;font-size:13px}
+.ghost:hover{background:var(--panel3)}
+.ghost.primary{background:var(--yellow);color:#111;border:0}
+.field{margin:10px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+.field input,.field select{width:100%;max-width:320px;padding:10px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:14px}
+.msg{padding:9px 11px;border-radius:6px;background:#0d2b1f;border:1px solid #14532d;color:#6ee7a8;font-size:13px;margin:12px 0;display:none}
+.msg.err{background:#2b1418;border-color:#5c232b;color:#ffb3ba}
+footer{max-width:1100px;margin:0 auto;padding:0 16px 28px;color:var(--muted2);font-size:12px;line-height:1.6}
+[data-theme="light"]{--bg:#f5f6f8;--panel:#fff;--panel2:#f0f2f5;--panel3:#e4e7eb;--line:#dfe3e8;--text:#1e2329;--muted:#5e6673}
+[data-theme="light"] .nav{background:#fff}
+[data-theme="light"] tr.row:hover{background:#eef1f4}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wrap{animation:fadeUp .45s ease both}
+</style>
+</head>
+<body>
+<header class="nav"><div class="nav-in">
+  <div class="logo"><a href="index.html" style="color:inherit">◈ MOELZY<span> EXCHANGE</span></a> <span style="font-size:11px;color:var(--green);letter-spacing:.08em">· AUSSIE · AUD</span></div>
+  <nav class="nav-links"><a href="index.html">Trade</a><a href="markets.html">Markets</a><a href="futures.html">Futures</a><a href="earn.html" class="on">Earn</a><a href="wallet.html">Wallet</a></nav>
+  <div class="nav-right"><span class="demo-pill">DEMO · VIRTUAL FUNDS</span><button id="themeBtn" title="Toggle light / dark (T)">◐ Theme</button></div>
+</div></header>
+<div class="wrap">
+  <h1>Earn</h1>
+  <p class="sub">Demo staking — stake coins you already hold in this demo and watch simulated rewards build up. No real coins, no real rewards, no lock-up. <span id="status">Loading A$ prices…</span></p>
+  <div class="summary" id="summary"></div>
+  <div class="card">
+    <h3 style="margin-top:0">Stake a coin</h3>
+    <div class="field"><label for="stakeCoin">Coin (only coins you hold in this demo can be staked)</label><select id="stakeCoin"></select></div>
+    <div class="field"><label for="stakeAmt">Amount to stake</label><input id="stakeAmt" type="number" min="0" step="any" placeholder="e.g. 1.5"></div>
+    <p><button class="ghost primary" id="stakeBtn">Stake now</button> <span class="note" id="stakeAvail"></span></p>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Your stakes</h3>
+    <div id="stakes"></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Available to stake — click a row to stake it</h3>
+    <table><thead><tr><th>Coin</th><th class="num">APY</th><th class="num">Your holding</th><th class="num">Est. reward / year (AUD)</th><th></th></tr></thead><tbody id="tbody"></tbody></table>
+    <p class="note" style="margin-top:12px">APY figures are illustrative demo rates, not real offers. Rewards accrue in this demo at the APY shown, calculated per minute while the stake is open, and are paid in the same coin when you unstake. Unstaking returns your coins plus the rewards earned so far. Nothing here is real money or financial advice.</p>
+  </div>
+  <p><a href="index.html">← Back to Trade</a> · <a href="wallet.html">Wallet →</a> · <a href="markets.html">Markets →</a></p>
+</div>
+<footer><b>Moelzy Exchange — Aussie demo template.</b> Simulated staking with virtual funds only. All prices in AUD.</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const KEY='moelzy_exchange_v1', EARN_KEY='moelzy_earn_v1', START=10000;
+const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+const priceFmt=v=>{if(v==null||isNaN(v))return '—';const d=v>=1000?2:v>=10?2:v>=1?3:v>=0.1?4:6;return 'A$'+Number(v).toLocaleString('en-AU',{minimumFractionDigits:d,maximumFractionDigits:d});};
+const money=v=>'A$'+Number(v).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const qtyFmt=v=>Number(v).toLocaleString('en-AU',{maximumFractionDigits:6});
+const APY={solana:5.2,ethereum:3.8,cardano:3.1,polkadot:8.5,near:6.4,tron:4.1,avalanche:4.8,chainlink:3.6,cosmos:0,bitcoin:0.5};
+const DEMO=[['bitcoin','Bitcoin','btc',73500],['ethereum','Ethereum','eth',2280],['solana','Solana','sol',92.5],['cardano','Cardano','ada',0.52],['polkadot','Polkadot','dot',3.85],['near','NEAR Protocol','near',3.4],['tron','TRON','trx',0.44],['avalanche-2','Avalanche','avax',16.8],['chainlink','Chainlink','link',35.2],['ripple','XRP','xrp',1.22],['dogecoin','Dogecoin','doge',0.21],['litecoin','Litecoin','ltc',162]];
+const ALLOWED_AU=['bitcoin','ethereum','solana','cardano','polkadot','near','tron','avalanche-2','chainlink','ripple','dogecoin','litecoin'];
+let coins=[], demoMode=false;
+let acct=loadAcct(), stakes=loadStakes();
+function loadAcct(){try{const a=JSON.parse(localStorage.getItem(KEY));if(a&&typeof a.cash==='number'&&a.positions&&Array.isArray(a.history))return a;}catch(e){}return {cash:START,positions:{},history:[],orders:[]};}
+function saveAcct(){localStorage.setItem(KEY,JSON.stringify(acct));}
+function loadStakes(){try{const s=JSON.parse(localStorage.getItem(EARN_KEY));if(Array.isArray(s))return s;}catch(e){}return [];}
+function saveStakes(){localStorage.setItem(EARN_KEY,JSON.stringify(stakes));}
+function demoCoins(){return DEMO.map(d=>({id:d[0],name:d[1],symbol:d[2],current_price:d[3]}));}
+function coinById(id){return coins.find(c=>c.id===id);}
+function apyFor(id){return APY[id]||0;}
+function earned(s){const mins=(Date.now()-s.t)/60000;return s.qty*(apyFor(s.coin)/100)*(mins/525600);}
+async function load(){
+  $('status').textContent='Loading A$ prices…';
+  try{const m=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=aud&order=market_cap_desc&per_page=30&page=1').then(r=>{if(!r.ok)throw new Error('busy');return r.json();});
+    if(!Array.isArray(m)||!m.length)throw new Error('empty');coins=m.filter(c=>ALLOWED_AU.includes(c.id));demoMode=false;$('status').textContent='● Live AUD • '+new Date().toLocaleTimeString('en-AU');}
+  catch(e){coins=demoCoins();demoMode=true;$('status').textContent='● Demo A$ prices — live feed busy.';}
+  render();
+}
+function render(){
+  let stakedVal=0, rewardsVal=0;
+  stakes.forEach(s=>{const c=coinById(s.coin);if(!c)return;stakedVal+=s.qty*c.current_price;rewardsVal+=earned(s)*c.current_price;});
+  $('summary').innerHTML='<div class="stat"><span>Total staked (AUD)</span><b>'+money(stakedVal)+'</b></div><div class="stat"><span>Rewards earned so far</span><b class="up">'+money(rewardsVal)+'</b></div><div class="stat"><span>Open stakes</span><b>'+stakes.length+'</b></div><div class="stat"><span>Cash (AUD)</span><b>'+money(acct.cash)+'</b></div>';
+  const held=coins.filter(c=>{const p=acct.positions[c.id];return p&&p.qty>0;});
+  $('stakeCoin').innerHTML=held.length?held.map(c=>'<option value="'+c.id+'">'+esc(c.name)+' ('+esc(c.symbol.toUpperCase())+') — holding '+qtyFmt(acct.positions[c.id].qty)+'</option>').join(''):'<option value="">No coins held yet — buy one in Trade first</option>';
+  updateAvail();
+  $('stakes').innerHTML=stakes.length?'<table><thead><tr><th>Coin</th><th class="num">Staked</th><th class="num">APY</th><th class="num">Rewards earned</th><th class="num">Value (AUD)</th><th></th></tr></thead><tbody>'
+    +stakes.map(s=>{const c=coinById(s.coin);if(!c)return '';const e=earned(s);return '<tr><td><div class="coin"><span class="ic">'+esc(c.symbol.slice(0,1).toUpperCase())+'</span><div><div>'+esc(c.name)+'</div><div class="sym">'+esc(c.symbol)+'/AUD</div></div></div></td><td class="num">'+qtyFmt(s.qty)+' '+esc(c.symbol.toUpperCase())+'</td><td class="num">'+apyFor(s.coin).toFixed(1)+'%</td><td class="num up">+'+qtyFmt(e)+' '+esc(c.symbol.toUpperCase())+' ('+money(e*c.current_price)+')</td><td class="num">'+money((s.qty+e)*c.current_price)+'</td><td style="text-align:right"><button class="ghost" onclick="unstake('+s.id+')">Unstake</button></td></tr>';}).join('')+'</tbody></table>'
+    :'<p class="note">No stakes yet. Buy a coin in Trade, then stake it here.</p>';
+  $('tbody').innerHTML=coins.map(c=>{const p=acct.positions[c.id];const qty=p?p.qty:0;const apy=apyFor(c.id);return '<tr class="row" onclick="pickStake(\''+c.id+'\')"><td><div class="coin"><span class="ic">'+esc(c.symbol.slice(0,1).toUpperCase())+'</span><div><div>'+esc(c.name)+'</div><div class="sym">'+esc(c.symbol)+'/AUD</div></div></div></td><td class="num">'+apy.toFixed(1)+'%</td><td class="num">'+qtyFmt(qty)+' '+esc(c.symbol.toUpperCase())+'</td><td class="num">'+money(qty*c.current_price*apy/100)+'</td><td style="text-align:right"><a href="index.html?pair='+c.id+'">Trade →</a></td></tr>';}).join('');
+}
+function updateAvail(){const c=coinById($('stakeCoin').value);if(!c){$('stakeAvail').textContent='';return;}const p=acct.positions[c.id];$('stakeAvail').textContent='Available to stake: '+qtyFmt(p?p.qty:0)+' '+c.symbol.toUpperCase();}
+function showMsg(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'');m.style.display='block';}
+function stake(){
+  const id=$('stakeCoin').value, c=coinById(id);const amt=parseFloat($('stakeAmt').value);
+  if(!c){showMsg('Buy a coin in Trade first — you hold nothing to stake yet.',true);return;}
+  if(!(amt>0)){showMsg('Enter an amount greater than zero first.',true);return;}
+  const pos=acct.positions[id];
+  if(!pos||amt>pos.qty+1e-12){showMsg('You only hold '+qtyFmt(pos?pos.qty:0)+' '+c.symbol.toUpperCase()+'.',true);return;}
+  const left=pos.qty-amt;if(left<1e-9)delete acct.positions[id];else acct.positions[id]={qty:left,avg:pos.avg};
+  stakes.unshift({id:Date.now(),coin:id,qty:amt,t:Date.now()});
+  saveAcct();saveStakes();$('stakeAmt').value='';showMsg('Staked '+qtyFmt(amt)+' '+c.symbol.toUpperCase()+' at '+apyFor(id).toFixed(1)+'% APY (demo — rewards are simulated).');render();
+}
+function unstake(id){
+  const s=stakes.find(x=>x.id===id);if(!s)return;const c=coinById(s.coin);if(!c)return;
+  const e=earned(s), total=s.qty+e;const pos=acct.positions[s.coin]||{qty:0,avg:0};
+  const nq=pos.qty+total;acct.positions[s.coin]={qty:nq,avg:nq?((pos.avg*pos.qty)+(c.current_price*total))/nq:0};
+  stakes=stakes.filter(x=>x.id!==id);saveAcct();saveStakes();
+  showMsg('Unstaked '+qtyFmt(total)+' '+c.symbol.toUpperCase()+' — '+qtyFmt(s.qty)+' staked + '+qtyFmt(e)+' rewards (demo).');render();
+}
+function pickStake(id){$('stakeCoin').value=id;updateAvail();$('stakeAmt').focus();window.scrollTo({top:0,behavior:'smooth'});}
+$('stakeBtn').onclick=stake;$('stakeCoin').onchange=updateAvail;
+(function(){const root=document.documentElement;try{const s=localStorage.getItem('moelzy_theme');if(s)root.setAttribute('data-theme',s);}catch(e){}
+$('themeBtn').onclick=()=>{const n=root.getAttribute('data-theme')==='light'?'dark':'light';root.setAttribute('data-theme',n);try{localStorage.setItem('moelzy_theme',n);}catch(e){}};
+document.addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'))return;if(e.key.toLowerCase()==='t')$('themeBtn').click();});})();
+load();setInterval(render,30000);setInterval(load,60000);
+</script>
+</body>
+</html>
