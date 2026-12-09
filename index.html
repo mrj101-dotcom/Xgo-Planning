@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moelzy Exchange — Demo Crypto Exchange Template</title>
-<meta name="description" content="Moelzy Exchange — a Binance-style demo crypto exchange template. Simulated trading with virtual funds only.">
+<title>Meridian Exchange — Demo Crypto Exchange Template</title>
+<meta name="description" content="Meridian Exchange — a Binance-style demo crypto exchange template. Simulated trading with virtual funds only.">
 <style>
 /* Binance-style dark theme: #0B0E11 background, #1E2329 panels, #F0B90B accent */
 :root{--bg:#0b0e11;--panel:#1e2329;--panel2:#181a20;--panel3:#2b3139;--line:#2b3139;--text:#eaecef;--muted:#848e9c;--muted2:#5e6673;--green:#0ecb81;--red:#f6465d;--yellow:#f0b90b;--blue:#2ebd85}
@@ -150,7 +150,7 @@ kbd{background:var(--panel3);border:1px solid var(--line);border-radius:4px;padd
 <body>
 <div class="hero-strip"></div>
 <header class="nav"><div class="nav-in">
-  <div class="logo">◈ MOELZY<span> EXCHANGE</span> <span style="font-size:11px;color:var(--green);letter-spacing:.08em">· AUSSIE · AUD</span></div>
+  <div class="logo">◈ MERIDIAN<span> EXCHANGE</span> <span style="font-size:11px;color:var(--green);letter-spacing:.08em">· AUSSIE · AUD</span></div>
   <nav class="nav-links"><a href="index.html" style="color:var(--text);font-weight:800">Trade</a><a href="markets.html" style="color:var(--muted)">Markets</a><a href="futures.html" style="color:var(--muted)">Futures</a><a href="earn.html" style="color:var(--muted)">Earn</a><a href="wallet.html" style="color:var(--muted)">Wallet</a></nav>
   <div class="nav-right">
     <span class="demo-pill" title="Simulated trading with virtual funds only">DEMO · VIRTUAL FUNDS</span>
@@ -246,7 +246,7 @@ kbd{background:var(--panel3);border:1px solid var(--line);border-radius:4px;padd
 
 <div class="modal" id="walkModal" role="dialog" aria-label="Demo walkthrough">
   <div class="modal-card">
-    <h2>◈ Moelzy Exchange — 60-second demo</h2>
+    <h2>◈ Meridian Exchange — 60-second demo</h2>
     <p class="note">A$10,000 virtual AUD is already in your demo account. Nothing here is real money.</p>
     <ol>
       <li><b>Pick a pair</b> on the left — try <b>BTC/AUD</b>, then <b>SOL/AUD</b> or <b>MORPHO/AUD</b>.</li>
@@ -262,12 +262,12 @@ kbd{background:var(--panel3);border:1px solid var(--line);border-radius:4px;padd
 </div>
 
 <footer>
-  <b>Moelzy Exchange — Aussie demo template.</b> Simulated trading with A$10,000 virtual funds only — no real coins are bought or sold, no real money moves and no real wallet is connected. All prices in Australian dollars (A$). Prices: CoinGecko public API (AUD) when available, otherwise clearly labelled demo prices. Not financial advice. See README.md to customise the branding, coins and starting balance, and how to plug in a real backend later.
+  <b>Meridian Exchange — Aussie demo template.</b> Simulated trading with A$10,000 virtual funds only — no real coins are bought or sold, no real money moves and no real wallet is connected. All prices in Australian dollars (A$). Prices: CoinGecko public API (AUD) when available, otherwise clearly labelled demo prices. Not financial advice. See README.md to customise the branding, coins and starting balance, and how to plug in a real backend later.
 </footer>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const START=10000, KEY='moelzy_exchange_v1'; /* A$10,000 virtual AUD starting balance */
+const START=10000, KEY='meridian_exchange_v1'; /* A$10,000 virtual AUD starting balance */
 const cur=()=>'aud';
 const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 /* Realistic AUD formatting: 2dp for large prices, more decimals for small coins */
@@ -280,7 +280,7 @@ const pctFmt=v=>(v>=0?'+':'')+Number(v).toFixed(2)+'%';
 
 let coins=[], side='buy', orderType='limit', selectedId='bitcoin', demoMode=false, filterMode='all';
 let timeframe='1h', candles=[], recentFeed=[];
-let watch=new Set(JSON.parse(localStorage.getItem('moelzy_watch')||'[]'));
+let watch=new Set(JSON.parse(localStorage.getItem('meridian_watch')||'[]'));
 let acct=loadAcct();
 function loadAcct(){try{const a=JSON.parse(localStorage.getItem(KEY));if(a&&typeof a.cash==='number'&&a.positions&&Array.isArray(a.history)&&Array.isArray(a.orders))return a;}catch(e){}return {cash:START,positions:{},history:[],orders:[]};}
 function saveAcct(){localStorage.setItem(KEY,JSON.stringify(acct));}
@@ -462,7 +462,7 @@ function render(){
   }
   renderAccount(); renderBottom(); updatePreview();
 }
-function toggleWatch(id){watch.has(id)?watch.delete(id):watch.add(id);localStorage.setItem('moelzy_watch',JSON.stringify([...watch]));render();}
+function toggleWatch(id){watch.has(id)?watch.delete(id):watch.add(id);localStorage.setItem('meridian_watch',JSON.stringify([...watch]));render();}
 function pick(id){selectedId=id;buildCandles();render();drawChart();renderBook();seedRecent();
   $('limitPrice').value=(coinById(id)||{}).current_price||'';updatePreview();}
 
@@ -595,7 +595,7 @@ function renderBottom(){
     el.innerHTML='<p>Cash: <b>'+money(acct.cash)+'</b> &nbsp;•&nbsp; Holdings: <b>'+money(holdTotal)+'</b> &nbsp;•&nbsp; Total: <b>'+money(total)+'</b> &nbsp;•&nbsp; P/L: <b class="'+(pnl>=0?'up':'down')+'">'+(pnl>=0?'+':'')+money(pnl)+' ('+((pnl/START)*100).toFixed(2)+'%)</b> &nbsp;•&nbsp; Started: <b>A$10,000.00</b></p>'
       +(rows||'<p class="note">No holdings yet — buy a coin above to start.</p>');
   }else if(bottomTab==='wallets'){
-    const rows=Object.entries(acct.positions).map(([id,pos])=>{const x=coinById(id);if(!x)return '';return '<div class="hold" style="cursor:pointer" title="Click for '+esc(x.name)+' wallet detail" onclick="location.href=\'wallet.html?coin='+x.id+'\'"><span><b>'+esc(x.symbol.toUpperCase())+' Wallet</b><br><span class="wallet-addr">demo-'+esc(x.symbol)+'-1Moelzy'+esc(x.symbol.toUpperCase())+'0000000000000000000000 — NOT A REAL ADDRESS</span></span><span style="text-align:right"><b>'+qtyFmt(pos.qty)+' '+esc(x.symbol.toUpperCase())+'</b><br><span class="note">'+money(pos.qty*x.current_price)+'</span><br><span class="note">View wallet →</span></span></div>';}).join('');
+    const rows=Object.entries(acct.positions).map(([id,pos])=>{const x=coinById(id);if(!x)return '';return '<div class="hold" style="cursor:pointer" title="Click for '+esc(x.name)+' wallet detail" onclick="location.href=\'wallet.html?coin='+x.id+'\'"><span><b>'+esc(x.symbol.toUpperCase())+' Wallet</b><br><span class="wallet-addr">demo-'+esc(x.symbol)+'-1Meridian'+esc(x.symbol.toUpperCase())+'0000000000000000000000 — NOT A REAL ADDRESS</span></span><span style="text-align:right"><b>'+qtyFmt(pos.qty)+' '+esc(x.symbol.toUpperCase())+'</b><br><span class="note">'+money(pos.qty*x.current_price)+'</span><br><span class="note">View wallet →</span></span></div>';}).join('');
     el.innerHTML='<p class="note">Demo wallets only — do not send real crypto to these addresses. <a href="wallet.html?coin=AUD">AUD cash wallet: <b>'+money(acct.cash)+'</b> →</a> &nbsp;•&nbsp; <a href="wallet.html">All wallets →</a></p>'
       +'<p><button class="ghost" onclick="demoDeposit()">+ Demo deposit A$1,000</button> <button class="ghost" onclick="demoWithdraw()">− Demo withdraw A$500</button> <button class="ghost" onclick="resetAccount()">Reset A$10,000</button></p>'
       +(rows||'<p class="note">No coin wallets with a balance yet.</p>');
@@ -604,7 +604,7 @@ function renderBottom(){
 function downloadCSV(){
   const rows=[['time','side','type','pair','amount','price_aud','total_aud']].concat(acct.history.map(h=>[new Date(h.t).toISOString(),h.side,h.kind||'',h.sym.toUpperCase()+'/AUD',h.qty,h.price,h.total]));
   const blob=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moelzy-demo-trades.csv';a.click();
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='meridian-demo-trades.csv';a.click();
 }
 function demoDeposit(){acct.cash+=1000;saveAcct();render();showMsg('Demo deposit: A$1,000.00 virtual cash added.');}
 function demoWithdraw(){if(acct.cash<500){showMsg('Not enough virtual cash to withdraw A$500.',true);return;}acct.cash-=500;saveAcct();render();showMsg('Demo withdrawal: A$500.00 virtual cash removed.');}
@@ -652,9 +652,9 @@ setInterval(updateClock,1000);updateClock();
 /* ---- polish: theme, walkthrough, keyboard shortcuts ---- */
 (function(){
   const root=document.documentElement;
-  try{const saved=localStorage.getItem('moelzy_theme');if(saved)root.setAttribute('data-theme',saved);}catch(e){}
+  try{const saved=localStorage.getItem('meridian_theme');if(saved)root.setAttribute('data-theme',saved);}catch(e){}
   const themeBtn=document.getElementById('themeBtn');
-  if(themeBtn)themeBtn.onclick=()=>{const next=root.getAttribute('data-theme')==='light'?'dark':'light';root.setAttribute('data-theme',next);try{localStorage.setItem('moelzy_theme',next);}catch(e){}};
+  if(themeBtn)themeBtn.onclick=()=>{const next=root.getAttribute('data-theme')==='light'?'dark':'light';root.setAttribute('data-theme',next);try{localStorage.setItem('meridian_theme',next);}catch(e){}};
   const modal=document.getElementById('walkModal');
   const openWalk=()=>{if(modal)modal.classList.add('open');};
   const closeWalk=()=>{if(modal)modal.classList.remove('open');};
@@ -662,7 +662,7 @@ setInterval(updateClock,1000);updateClock();
   const wc=document.getElementById('walkClose'); if(wc)wc.onclick=closeWalk;
   const ws=document.getElementById('walkStart'); if(ws)ws.onclick=()=>{closeWalk();const el=document.getElementById('tAmt');if(el)el.focus();};
   if(modal)modal.addEventListener('click',e=>{if(e.target===modal)closeWalk();});
-  try{if(!localStorage.getItem('moelzy_walk_seen')){openWalk();localStorage.setItem('moelzy_walk_seen','1');}}catch(e){}
+  try{if(!localStorage.getItem('meridian_walk_seen')){openWalk();localStorage.setItem('meridian_walk_seen','1');}}catch(e){}
   document.addEventListener('keydown',e=>{
     if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA'))return;
     const k=e.key.toLowerCase();

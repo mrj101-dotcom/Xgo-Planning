@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wallet — Moelzy Exchange</title>
-<meta name="description" content="Moelzy Exchange wallets — demo AUD and coin wallets. Click a wallet for its detail. Demo only.">
+<title>Wallet — Meridian Exchange</title>
+<meta name="description" content="Meridian Exchange wallets — demo AUD and coin wallets. Click a wallet for its detail. Demo only.">
 <style>
 :root{--bg:#0b0e11;--panel:#1e2329;--panel2:#181a20;--panel3:#2b3139;--line:#2b3139;--text:#eaecef;--muted:#848e9c;--muted2:#5e6673;--green:#0ecb81;--red:#f6465d;--yellow:#f0b90b}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
@@ -67,7 +67,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 16px 28px;color:var(--muted2);fo
 </head>
 <body>
 <header class="nav"><div class="nav-in">
-  <div class="logo"><a href="index.html" style="color:inherit">◈ MOELZY<span> EXCHANGE</span></a> <span style="font-size:11px;color:var(--green);letter-spacing:.08em">· AUSSIE · AUD</span></div>
+  <div class="logo"><a href="index.html" style="color:inherit">◈ MERIDIAN<span> EXCHANGE</span></a> <span style="font-size:11px;color:var(--green);letter-spacing:.08em">· AUSSIE · AUD</span></div>
   <nav class="nav-links"><a href="index.html">Trade</a><a href="markets.html">Markets</a><a href="futures.html">Futures</a><a href="earn.html">Earn</a><a href="wallet.html" class="on">Wallet</a></nav>
   <div class="nav-right"><span class="demo-pill">DEMO · VIRTUAL FUNDS</span><button id="themeBtn" title="Toggle light / dark (T)">◐ Theme</button></div>
 </div></header>
@@ -87,11 +87,11 @@ footer{max-width:1100px;margin:0 auto;padding:0 16px 28px;color:var(--muted2);fo
     <p class="note" style="margin-top:14px">Demo wallets only — do not send real crypto to the addresses shown. All balances are virtual, saved in this browser only. <a href="index.html">Trade →</a> · <a href="markets.html">Markets →</a> · <a href="earn.html">Earn →</a></p>
   </div>
 </div>
-<footer><b>Moelzy Exchange — Aussie demo template.</b> Simulated trading with virtual funds only. All prices in AUD.</footer>
+<footer><b>Meridian Exchange — Aussie demo template.</b> Simulated trading with virtual funds only. All prices in AUD.</footer>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const KEY='moelzy_exchange_v1', START=10000;
+const KEY='meridian_exchange_v1', START=10000;
 const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 const priceFmt=v=>{if(v==null||isNaN(v))return '—';const d=v>=1000?2:v>=10?2:v>=1?3:v>=0.1?4:6;return 'A$'+Number(v).toLocaleString('en-AU',{minimumFractionDigits:d,maximumFractionDigits:d});};
 const money=v=>'A$'+Number(v).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -155,7 +155,7 @@ function renderDetail(c){
   const value=qty*price;
   const avg=pos?pos.avg:0;
   const pnl=isAud?0:(qty>0?(price-avg)*qty:0);
-  const addr=isAud?'demo-aud-Moelzy0000000000000000000000':'demo-'+c.symbol+'-1Moelzy'+c.symbol.toUpperCase()+'0000000000000000000000';
+  const addr=isAud?'demo-aud-Meridian0000000000000000000000':'demo-'+c.symbol+'-1Meridian'+c.symbol.toUpperCase()+'0000000000000000000000';
   const txs=acct.history.filter(h=>isAud?false:h.id===c.id).slice(0,20);
   $('detail').innerHTML='<h1>'+esc(c.name)+' Wallet</h1><p class="sub">Click a wallet in the list to open its detail like this. <span id="dStatus">'+(demoMode?'● Demo A$ prices':'● Live AUD')+'</span></p>'
     +'<div class="summary"><div class="stat"><span>Balance</span><b>'+(isAud?money(qty):qtyFmt(qty)+' '+esc(c.symbol.toUpperCase()))+'</b></div>'
@@ -195,8 +195,8 @@ function showD(t,err){const m=$('dMsg');if(!m)return;m.textContent=t;m.className
 $('q').oninput=render;
 $('showAll').onclick=()=>{onlyBal=false;$('showAll').classList.add('on');$('showBal').classList.remove('on');render();};
 $('showBal').onclick=()=>{onlyBal=true;$('showBal').classList.add('on');$('showAll').classList.remove('on');render();};
-(function(){const root=document.documentElement;try{const s=localStorage.getItem('moelzy_theme');if(s)root.setAttribute('data-theme',s);}catch(e){}
-$('themeBtn').onclick=()=>{const n=root.getAttribute('data-theme')==='light'?'dark':'light';root.setAttribute('data-theme',n);try{localStorage.setItem('moelzy_theme',n);}catch(e){}};
+(function(){const root=document.documentElement;try{const s=localStorage.getItem('meridian_theme');if(s)root.setAttribute('data-theme',s);}catch(e){}
+$('themeBtn').onclick=()=>{const n=root.getAttribute('data-theme')==='light'?'dark':'light';root.setAttribute('data-theme',n);try{localStorage.setItem('meridian_theme',n);}catch(e){}};
 document.addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'))return;if(e.key.toLowerCase()==='t')$('themeBtn').click();});})();
 load();setInterval(load,45000);
 function tickWallet(){tickPrices();const coin=getCoin();if(coin&&!coin.id){} if(coin){const isAud=coin.id==='AUD';const pos=isAud?null:acct.positions[coin.id];const qty=isAud?acct.cash:(pos?pos.qty:0);const price=isAud?1:coin.current_price;const pv=$('dPriceVal');if(pv)pv.textContent=priceFmt(price);const vv=$('dValueVal');if(vv)vv.textContent=money(qty*price);const avg=pos?pos.avg:0;const pnl=isAud?0:(qty>0?(price-avg)*qty:0);const pn=$('dPnlVal');if(pn){pn.textContent=(pnl>=0?'+':'')+money(pnl);pn.className=pnl>=0?'up':'down';}const ds=$('dStatus');if(ds)ds.textContent=(demoMode?'● LIVE · demo A$ prices • ':'● LIVE AUD • ')+new Date().toLocaleTimeString('en-AU');}else{render();}updateStrip();const st=$('status');if(st&&!coin)st.textContent=(demoMode?'● LIVE · demo A$ prices • ':'● LIVE AUD • ')+new Date().toLocaleTimeString('en-AU');}
