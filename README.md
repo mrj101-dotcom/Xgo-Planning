@@ -1,4 +1,4 @@
-# Meridian Exchange — Aussie Demo Crypto Exchange Template
+# Garland Exchange — Aussie Demo Crypto Exchange Template
 
 ![Demo only — no real money](https://img.shields.io/badge/demo-only-no%20real%20money-yellow)
 ![Currency](https://img.shields.io/badge/currency-AUD-green)
