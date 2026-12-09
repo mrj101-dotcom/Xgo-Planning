@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moelzy Exchange — Aussie Demo Crypto Exchange Template</title>
+<meta name="description" content="Moelzy Exchange: a Binance-style, Australian, demo crypto exchange template. A$10,000 virtual balance, AUD pairs, candlestick charts, order book and portfolio. Demo only — no real money.">
+<style>
+:root{--bg:#0b0e11;--panel:#1e2329;--panel2:#181a20;--line:#2b3139;--text:#eaecef;--muted:#848e9c;--green:#0ecb81;--red:#f6465d;--yellow:#f0b90b}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--yellow);text-decoration:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.nav{position:sticky;top:0;z-index:10;background:rgba(11,14,17,.95);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1180px;margin:auto;padding:0 20px;height:60px;display:flex;align-items:center;gap:18px}
+.logo{font-size:20px;font-weight:900;color:var(--yellow)}.logo span{color:var(--text)}
+.nav-in a{color:var(--muted);font-weight:600}.nav-in a:hover{color:var(--text)}
+.cta{background:var(--yellow);color:#111;border:0;border-radius:8px;padding:11px 20px;font-weight:800;font-size:15px;cursor:pointer}
+.cta.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.hero{max-width:1180px;margin:auto;padding:72px 20px 40px;text-align:center;animation:fadeUp .5s ease both}
+.hero .pill{display:inline-block;font-size:12px;font-weight:800;color:#c8a415;border:1px solid #4a3d08;background:#211b05;padding:6px 12px;border-radius:999px}
+.hero h1{font-size:52px;line-height:1.05;margin:22px 0 14px}
+.hero h1 em{font-style:normal;color:var(--yellow)}
+.hero h1 .grn{color:var(--green)}
+.hero p{color:var(--muted);font-size:18px;line-height:1.6;max-width:720px;margin:0 auto 26px}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.ticker{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;gap:10px;overflow-x:auto}
+.tick{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13px}
+.tick b{margin-right:6px}.up{color:var(--green)}.down{color:var(--red)}
+.shot{max-width:1180px;margin:34px auto 0;padding:0 20px;animation:floaty 6s ease-in-out infinite}
+.shot-inner{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.shot-bar{display:flex;gap:6px;margin-bottom:12px}.dot{width:11px;height:11px;border-radius:50%;background:#474d57}.dot:first-child{background:var(--red)}.dot:nth-child(2){background:var(--yellow)}.dot:nth-child(3){background:var(--green)}
+.shot-chart{height:180px;background:linear-gradient(180deg,#0b1122,#181a20);border-radius:10px;display:flex;align-items:flex-end;gap:4px;padding:14px}
+.bar{flex:1;border-radius:3px 3px 0 0}
+.section{max-width:1180px;margin:auto;padding:56px 20px}
+.section h2{font-size:32px;margin:0 0 8px}.section p.lead{color:var(--muted);font-size:16px;line-height:1.6;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:28px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;animation:fadeUp .5s ease both}
+.card .icon{font-size:26px}.card h3{margin:10px 0 6px}.card p{color:var(--muted);line-height:1.6;font-size:14px;margin:0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:28px;counter-reset:step}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:20px}
+.step b{font-size:28px;color:var(--yellow)}
+table{width:100%;border-collapse:collapse;margin-top:20px}th,td{padding:11px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:28px 20px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
+@media(max-width:640px){.hero h1{font-size:36px}.hero{padding-top:44px}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="nav-in">
+  <div class="logo">◈ MOELZY<span> EXCHANGE</span></div>
+  <a href="#features">Features</a><a href="#how">How it works</a><a href="#included">What's included</a>
+  <span style="flex:1"></span>
+  <a class="cta" href="index.html">▶ Try the demo — A$10,000</a>
+</div></header>
+
+<section class="hero">
+  <span class="pill">🇦🇺 AUSSIE · AUD PAIRS · DEMO ONLY — NO REAL MONEY</span>
+  <h1>A crypto exchange<br>that looks <em>like the real thing.</em><br><span class="grn">Built for Australia.</span></h1>
+  <p>Moelzy Exchange is a Binance-style spot trading template with candlestick charts, a live order book, limit &amp; market orders and a full portfolio — in Australian dollars, with Australian-allowed spot pairs only. Open it, trade with A$10,000 of virtual funds, and see the quality in five seconds.</p>
+  <div class="hero-btns">
+    <a class="cta" href="index.html">▶ Try the demo — A$10,000 virtual</a>
+    <a class="cta ghost" href="#features">See what's inside ↓</a>
+  </div>
+</section>
+
+<div class="ticker" id="ticker"><span class="tick">Loading live A$ prices…</span></div>
+
+<div class="shot"><div class="shot-inner">
+  <div class="shot-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="color:var(--muted);font-size:13px;margin-left:8px">BTC/AUD — candlestick chart · order book · Buy / Sell</span></div>
+  <div class="shot-chart" id="shotChart"></div>
+  <p style="color:var(--muted);font-size:13px;margin:12px 2px 0">Screenshot placeholder — open <a href="index.html">index.html</a> for the live trading screen. Replace this panel with real screenshots when listing it for sale.</p>
+</div></div>
+
+<section class="section" id="features">
+  <h2>Everything a buyer expects from a real exchange</h2>
+  <p class="lead">No toy demo. A professional trading layout, realistic numbers and formatting, and a complete trade engine — all running from a single HTML file.</p>
+  <div class="grid">
+    <div class="card"><div class="icon">📈</div><h3>Candlestick charts</h3><p>OHLC candlesticks with volume, timeframes 1m / 15m / 1H / 4H / 1D, 24h high, low, change and volume.</p></div>
+    <div class="card"><div class="icon">📖</div><h3>Live order book</h3><p>Asks in red on top, bids in green below, spread in the middle and depth bars — updating every few seconds.</p></div>
+    <div class="card"><div class="icon">💱</div><h3>Market &amp; limit orders</h3><p>Buy and sell with market or limit orders, amount slider (0–100%), live preview, and orders that fill when the price reaches them.</p></div>
+    <div class="card"><div class="icon">🇦🇺</div><h3>Australian, by default</h3><p>All prices in A$, pairs BTC/AUD, ETH/AUD, SOL/AUD, XRP/AUD, ADA/AUD, DOGE/AUD, USDT/AUD and more. Australian spelling throughout.</p></div>
+    <div class="card"><div class="icon">✅</div><h3>AU-allowed spot only</h3><p>Spot trading only — no futures, perpetuals, derivatives or leverage. No TSLAB, no ZETA, no Monero. Only pairs available to Australian retail accounts.</p></div>
+    <div class="card"><div class="icon">💼</div><h3>Portfolio &amp; wallets</h3><p>Holdings with average buy price and P/L, cash balance, demo wallets, demo deposits / withdrawals and CSV trade-history export.</p></div>
+    <div class="card"><div class="icon">🌗</div><h3>Light / dark mode</h3><p>Binance-style dark theme by default, with a one-click light theme. Responsive on desktop, tablet and mobile.</p></div>
+    <div class="card"><div class="icon">⌨️</div><h3>Keyboard shortcuts</h3><p>B buy, S sell, L limit, M market, R refresh, T theme, 1–5 timeframes — plus a guided 60-second demo walkthrough.</p></div>
+    <div class="card"><div class="icon">⚡</div><h3>Live prices, offline fallback</h3><p>CoinGecko AUD prices when online, with clearly labelled A$ demo prices if the feed is busy — the app never breaks.</p></div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <h2>How the demo works</h2>
+  <div class="steps">
+    <div class="step"><b>1</b><h3>Open it</h3><p>Just open <code>index.html</code> — no build step, no server, no account. Or publish it with GitHub Pages.</p></div>
+    <div class="step"><b>2</b><h3>Get A$10,000</h3><p>A virtual A$10,000 AUD balance is waiting. Pick a pair and place a trade.</p></div>
+    <div class="step"><b>3</b><h3>Watch it work</h3><p>Charts, order book, recent trades, portfolio P/L and history all update as you trade.</p></div>
+    <div class="step"><b>4</b><h3>Make it yours</h3><p>Customise the name, colours, coins and starting balance in minutes — see README.md.</p></div>
+  </div>
+</section>
+
+<section class="section" id="included">
+  <h2>What's included</h2>
+  <table>
+    <tr><th>File</th><th>What it is</th></tr>
+    <tr><td><code>index.html</code></td><td>The full exchange — trading screen, charts, order book, portfolio, wallets. Single self-contained file.</td></tr>
+    <tr><td><code>landing.html</code></td><td>This sales / landing page — hero, features, ticker and walkthrough.</td></tr>
+    <tr><td><code>README.md</code></td><td>Setup, features, tech stack, customisation guide and buyer pitch.</td></tr>
+    <tr><td><code>LICENSE</code></td><td>MIT licence, 2026, mrj101-dotcom.</td></tr>
+  </table>
+  <p style="margin-top:22px"><a class="cta" href="index.html">▶ Try the demo now</a></p>
+</section>
+
+<footer>
+  <b>Moelzy Exchange — demo template.</b><br>
+  Simulated trading with virtual funds only. No real coins are bought or sold, no real money moves, no real wallet is connected. Not financial advice.<br>
+  Spot trading only · AU-allowed pairs only · Prices in AUD
+</footer>
+<script>
+(function(){
+  var bars=document.getElementById('shotChart');
+  var cols=['#0ecb81','#f6465d'];
+  for(var i=0;i<42;i++){var h=30+Math.round(Math.abs(Math.sin(i/3))*110+Math.random()*30);var d=document.createElement('div');d.className='bar';d.style.height=h+'px';d.style.background=cols[i%2];bars.appendChild(d);}
+  fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=aud&order=market_cap_desc&per_page=8&page=1&price_change_percentage=24h')
+    .then(function(r){return r.json();})
+    .then(function(m){document.getElementById('ticker').innerHTML=m.map(function(x){var ch=x.price_change_percentage_24h||0;return '<span class="tick"><b>'+x.symbol.toUpperCase()+'/AUD</b>A$'+Number(x.current_price).toLocaleString('en-AU')+' <span class="'+(ch>=0?'up':'down')+'">'+(ch>=0?'+':'')+ch.toFixed(2)+'%</span></span>';}).join('');})
+    .catch(function(){document.getElementById('ticker').innerHTML='<span class="tick"><b>BTC/AUD</b> A$73,500 <span class="up">+2.10%</span></span><span class="tick"><b>ETH/AUD</b> A$2,280 <span class="up">+3.40%</span></span><span class="tick"><b>SOL/AUD</b> A$92.50 <span class="down">-1.20%</span></span><span class="tick"><b>XRP/AUD</b> A$1.22 <span class="up">+1.50%</span></span><span class="tick"><b>MORPHO/AUD</b> A$2.08 <span class="up">+14.30%</span></span>';});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moelzy Exchange — Demo Crypto Exchange Template</title>
+<meta name="description" content="Moelzy Exchange — a Binance-style demo crypto exchange template. Simulated trading with virtual funds only.">
+<style>
+/* Binance-style dark theme: #0B0E11 background, #1E2329 panels, #F0B90B accent */
+:root{--bg:#0b0e11;--panel:#1e2329;--panel2:#181a20;--panel3:#2b3139;--line:#2b3139;--text:#eaecef;--muted:#848e9c;--muted2:#5e6673;--green:#0ecb81;--red:#f6465d;--yellow:#f0b90b;--blue:#2ebd85}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+a{color:var(--yellow);text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+/* ---- top nav ---- */
+.nav{background:var(--panel2);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.nav-in{max-width:1600px;margin:auto;padding:0 16px;height:56px;display:flex;gap:22px;align-items:center}
+.logo{font-size:20px;font-weight:900;color:var(--yellow);letter-spacing:.01em;white-space:nowrap}
+.logo span{color:var(--text)}
+.nav-links{display:flex;gap:18px;color:var(--muted);font-weight:600;white-space:nowrap}
+.nav-links b{color:var(--text)}
+.nav-links span:hover{color:var(--text)}
+.nav-right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.demo-pill{font-size:11px;font-weight:700;color:#c8a415;border:1px solid #4a3d08;background:#211b05;padding:4px 9px;border-radius:4px;white-space:nowrap}
+.nav-right select,.nav-right button{background:var(--panel3);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:13px}
+.nav-right .wallet-btn{background:var(--yellow);color:#111;border:0;font-weight:700}
+/* ---- ticker bar ---- */
+.tickerbar{background:var(--panel2);border-bottom:1px solid var(--line)}
+.ticker-in{max-width:1600px;margin:auto;padding:10px 16px;display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.pair{font-size:19px;font-weight:800}
+.pair small{color:var(--muted);font-size:13px;font-weight:600}
+.pair-price{font-size:19px;font-weight:800}
+.tick-stat{font-size:12px;color:var(--muted);line-height:1.45}
+.tick-stat b{display:block;font-size:13px;color:var(--text);font-weight:600}
+.up{color:var(--green)}.down{color:var(--red)}
+.mini-ticks{margin-left:auto;display:flex;gap:8px;overflow-x:auto;max-width:520px}
+.mini{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer}
+.mini b{margin-right:5px}
+/* ---- main trading layout ---- */
+.wrap{max-width:1600px;margin:auto;padding:12px 16px 20px}
+.trade-grid{display:grid;grid-template-columns:272px minmax(0,1fr) 332px;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+@media(max-width:1180px){.trade-grid{grid-template-columns:240px minmax(0,1fr)}.trade-right{grid-column:1/-1}}
+@media(max-width:820px){.trade-grid{grid-template-columns:1fr}}
+.col{background:var(--panel2);min-width:0}
+.col-head{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.col-head h2{margin:0;font-size:14px}
+.search{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:7px 9px;font-size:13px;width:100%}
+.seg{display:flex;gap:4px}
+.seg button{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:5px;padding:5px 9px;font-size:12px;font-weight:700}
+.seg button.on{background:var(--panel3);color:var(--text)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 10px;text-align:left;font-size:13px;border-bottom:1px solid #232932}
+th{color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+tr.row{cursor:pointer}tr.row:hover,tr.row.sel{background:#2a2f38}
+.coin{display:flex;gap:8px;align-items:center}
+.coin .ic{width:24px;height:24px;border-radius:50%;background:#474d57;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex:none;color:#fff}
+.sym{color:var(--muted);font-size:11px;text-transform:uppercase}
+.star{background:none;border:0;color:#5e6673;font-size:15px;padding:0}.star.on{color:var(--yellow)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+/* chart */
+.chart-head{padding:10px 12px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tf{display:flex;gap:2px}
+.tf button{background:none;border:0;color:var(--muted);padding:6px 9px;font-size:13px;font-weight:600;border-radius:4px}
+.tf button.on{background:var(--panel3);color:var(--yellow)}
+.tf button:hover{color:var(--text)}
+.chart-meta{margin-left:auto;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.chart-meta b{color:var(--text)}
+#chart{width:100%;height:380px;display:block;background:var(--panel2)}
+.chart-foot{padding:8px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+.chart-foot b{color:var(--text)}
+/* order book + trade (right column) */
+.book{padding:0}
+.book-row{display:grid;grid-template-columns:1fr 1fr 1fr;padding:4px 12px;font-size:12px;font-variant-numeric:tabular-nums;position:relative}
+.book-row .depth{position:absolute;top:0;bottom:0;right:0;background:rgba(246,70,93,.12);z-index:0}
+.book-row.bid .depth{background:rgba(14,203,129,.12)}
+.book-row span{position:relative;z-index:1}
+.book-row .p{color:var(--red)}
+.book-row.bid .p{color:var(--green)}
+.spread{padding:7px 12px;font-size:13px;font-weight:700;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.trade{border-top:1px solid var(--line);padding:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:6px;overflow:hidden;margin-bottom:10px}
+.tabs button{padding:11px;border:0;font-size:14px;font-weight:800;background:var(--panel3);color:var(--muted)}
+.tabs button.buy-on{background:var(--green);color:#fff}
+.tabs button.sell-on{background:var(--red);color:#fff}
+.order-type{display:flex;gap:4px;margin-bottom:10px}
+.order-type button{flex:1;padding:7px;border-radius:5px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:700;font-size:13px}
+.order-type button.on{background:var(--panel3);color:var(--yellow);border-color:#474d57}
+.field{margin:9px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+.field input,.field select{width:100%;padding:10px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:14px}
+.avail{font-size:12px;color:var(--muted);text-align:right;margin-top:4px}
+.slider-row{display:flex;gap:6px;margin-top:8px}
+.slider-row button{flex:1;padding:6px 0;border-radius:5px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:12px;font-weight:700}
+.slider-row button.on{background:var(--yellow);color:#111;border-color:var(--yellow)}
+input[type=range]{width:100%;accent-color:var(--yellow);margin:10px 0 2px}
+.cta{width:100%;padding:13px;border:0;border-radius:6px;font-size:15px;font-weight:800;color:#fff;background:var(--green);margin-top:10px}
+.cta.sell{background:var(--red)}
+.msg{padding:9px 11px;border-radius:6px;background:#0d2b1f;border:1px solid #14532d;color:#6ee7a8;font-size:13px;margin:10px 0;display:none}
+.msg.err{background:#2b1418;border-color:#5c232b;color:#ffb3ba}
+.note{color:var(--muted);font-size:12px;line-height:1.55}
+/* ---- bottom panel ---- */
+.bottom{margin-top:12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.bottom-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);padding:0 8px;flex-wrap:wrap}
+.bottom-tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:12px 14px;font-size:13px;font-weight:700}
+.bottom-tabs button.on{color:var(--yellow);border-bottom-color:var(--yellow)}
+.bottom-body{padding:12px 16px;min-height:180px}
+.pill{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:800}
+.pill.buy{background:rgba(14,203,129,.15);color:var(--green)}.pill.sell{background:rgba(246,70,93,.15);color:var(--red)}.pill.limit{background:#2b3139;color:#c9d1d9}.pill.filled{background:rgba(240,185,11,.15);color:var(--yellow)}
+.hold{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #232932;font-size:13px}
+.ghost{padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:700;font-size:13px}
+.ghost:hover{background:var(--panel3)}
+.wallet-addr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--muted);word-break:break-all}
+footer{max-width:1600px;margin:0 auto;padding:0 16px 28px;color:var(--muted2);font-size:12px;line-height:1.6}
+footer b{color:var(--muted)}
+
+[data-theme="light"]{--bg:#f5f6f8;--panel:#ffffff;--panel2:#f0f2f5;--panel3:#e4e7eb;--line:#dfe3e8;--text:#1e2329;--muted:#5e6673;--muted2:#848e9c}
+[data-theme="light"] .nav,[data-theme="light"] .tickerbar{background:#fff}
+[data-theme="light"] tr.row:hover,[data-theme="light"] tr.row.sel{background:#eef1f4}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pulseGold{0%,100%{box-shadow:0 0 0 0 rgba(240,185,11,.35)}50%{box-shadow:0 0 0 6px rgba(240,185,11,0)}}
+.trade-grid,.bottom{animation:fadeUp .45s ease both}
+.logo{animation:pulseGold 3s infinite}
+.flash-up{animation:flashUp .6s ease}
+@keyframes flashUp{from{background:rgba(14,203,129,.25)}to{background:transparent}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.open{display:flex}
+.modal-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:560px;width:100%;padding:24px;animation:fadeUp .3s ease}
+.modal-card h2{margin-top:0}
+.modal-card ol{line-height:1.9;color:var(--text)}
+kbd{background:var(--panel3);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:12px}
+.hero-strip{background:linear-gradient(90deg,#0ecb81 0%,#f0b90b 55%,#0ecb81 100%);height:3px}
+</style>
+</head>
+<body>
+<div class="hero-strip"></div>
+<header class="nav"><div class="nav-in">
+  <div class="logo">◈ MOELZY<span> EXCHANGE</span> <span style="font-size:11px;color:var(--green);letter-spacing:.08em">· AUSSIE · AUD</span></div>
+  <nav class="nav-links"><b>Trade</b><span>Markets</span><span>Futures</span><span>Earn</span><span>Wallet</span></nav>
+  <div class="nav-right">
+    <span class="demo-pill" title="Simulated trading with virtual funds only">DEMO · VIRTUAL FUNDS</span>
+    <select id="cur" aria-label="Currency"><option value="aud" selected>AUD $</option></select>
+    <button id="themeBtn" title="Toggle light / dark (T)">◐ Theme</button>
+    <button id="walkBtn" title="Demo walkthrough (W)">▶ Try demo</button>
+    <button id="refreshBtn">Refresh</button>
+    <button class="wallet-btn" id="balanceBtn">Balance: —</button>
+  </div>
+</div></header>
+
+<div class="tickerbar"><div class="ticker-in">
+  <div><span class="pair" id="pairName">BTC/AUD</span><br><span class="pair-price" id="pairPrice">—</span> <span id="pairChg" style="font-weight:700">—</span></div>
+  <div class="tick-stat">24h Change<b id="statChg">—</b></div>
+  <div class="tick-stat">24h High<b id="statHigh">—</b></div>
+  <div class="tick-stat">24h Low<b id="statLow">—</b></div>
+  <div class="tick-stat">24h Volume (<span id="volSym">BTC</span>)<b id="statVol">—</b></div>
+  <div class="tick-stat">Market Cap<b id="statMcap">—</b></div>
+  <div class="mini-ticks" id="miniTicks"></div>
+</div></div>
+
+<div class="wrap">
+  <div class="trade-grid">
+    <!-- LEFT: markets -->
+    <aside class="col">
+      <div class="col-head"><input class="search" id="q" placeholder="Search coin"></div>
+      <div class="col-head" style="border-bottom:1px solid var(--line)">
+        <div class="seg"><button id="watchBtn">☆ Watchlist</button><button id="topBtn">Top movers</button><button id="allBtn" class="on">All</button></div>
+        <span class="note" id="status" style="margin-left:auto">Loading…</span>
+      </div>
+      <div style="overflow:auto;max-height:640px">
+        <table><thead><tr><th></th><th>Pair</th><th class="num">Last Price</th><th class="num">24h %</th></tr></thead>
+        <tbody id="tbody"></tbody></table>
+      </div>
+    </aside>
+
+    <!-- CENTRE: chart -->
+    <section class="col">
+      <div class="chart-head">
+        <div class="tf" id="tfBar">
+          <button data-tf="1m">1m</button><button data-tf="15m">15m</button><button data-tf="1h" class="on">1H</button><button data-tf="4h">4H</button><button data-tf="1d">1D</button>
+        </div>
+        <div class="chart-meta" id="chartMeta"></div>
+      </div>
+      <canvas id="chart" width="1000" height="380"></canvas>
+      <div class="chart-foot" id="chartFoot"></div>
+      <div class="bottom" style="margin:12px;border:0;border-top:1px solid var(--line);border-radius:0">
+        <div class="bottom-tabs" id="bottomTabs">
+          <button data-tab="orders" class="on">Open Orders <span id="openCount">(0)</span></button>
+          <button data-tab="history">Order History</button>
+          <button data-tab="trades">Trade History</button>
+          <button data-tab="portfolio">Portfolio</button>
+          <button data-tab="wallets">Wallets</button>
+        </div>
+        <div class="bottom-body" id="bottomBody"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: order book + trade -->
+    <aside class="col trade-right">
+      <div class="book">
+        <div class="col-head"><h2>Order Book</h2><span class="note" style="margin-left:auto" id="bookPair">BTC/AUD</span></div>
+        <div style="padding:6px 12px 2px;display:grid;grid-template-columns:1fr 1fr 1fr;color:var(--muted);font-size:11px"><span>Price</span><span style="text-align:right">Amount</span><span style="text-align:right">Total</span></div>
+        <div id="asks"></div>
+        <div class="spread"><span id="spreadPrice">—</span><span class="note" id="spreadVal">Spread —</span></div>
+        <div id="bids"></div>
+      </div>
+      <div style="padding:10px 12px;border-top:1px solid var(--line)">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:14px">Recent Trades</h2><span class="note" id="feedBadge">Demo feed</span></div>
+        <table style="margin-top:6px"><thead><tr><th>Price</th><th class="num">Amount</th><th class="num">Time</th></tr></thead><tbody id="recentTrades"></tbody></table>
+      </div>
+      <div class="trade">
+        <div class="tabs"><button id="tabBuy" class="buy-on">Buy</button><button id="tabSell">Sell</button></div>
+        <div class="order-type"><button id="typeLimit" class="on">Limit</button><button id="typeMarket">Market</button></div>
+        <div class="field" id="limitField"><label for="limitPrice">Price</label><input id="limitPrice" type="number" min="0" step="any"></div>
+        <div class="field"><label for="tAmt">Amount (<span id="amtSym">BTC</span>)</label><input id="tAmt" type="number" min="0" step="any" placeholder="0.00">
+          <div class="avail" id="availLine">Available: —</div>
+        </div>
+        <div class="field"><label for="fiatAmt">Total (in <span id="fiatSym">USD</span>) — optional, fills amount above</label><input id="fiatAmt" type="number" min="0" step="any" placeholder="e.g. 500"></div>
+        <input type="range" id="pctSlider" min="0" max="100" value="0" step="25" aria-label="Percentage of balance">
+        <div class="slider-row"><button data-pct="0">0%</button><button data-pct="25">25%</button><button data-pct="50">50%</button><button data-pct="75">75%</button><button data-pct="100">100%</button></div>
+        <p class="note" id="preview">Enter an amount to preview the order.</p>
+        <div class="msg" id="tradeMsg"></div>
+        <button class="cta" id="tradeBtn">Buy BTC</button>
+        <p class="note" style="margin-top:10px">Simulated order — executed against the demo price feed and saved in this browser only.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+
+<div class="modal" id="walkModal" role="dialog" aria-label="Demo walkthrough">
+  <div class="modal-card">
+    <h2>◈ Moelzy Exchange — 60-second demo</h2>
+    <p class="note">A$10,000 virtual AUD is already in your demo account. Nothing here is real money.</p>
+    <ol>
+      <li><b>Pick a pair</b> on the left — try <b>BTC/AUD</b>, then <b>SOL/AUD</b> or <b>MORPHO/AUD</b>.</li>
+      <li><b>Read the chart</b> — candlesticks, timeframes 1m–1D, 24h high / low / volume up top.</li>
+      <li><b>Place a trade</b> on the right — Limit or Market, Buy or Sell, use the 25–100% slider.</li>
+      <li><b>Watch it fill</b> — market orders fill instantly; limit orders fill when the price reaches them.</li>
+      <li><b>Check below</b> — Open Orders, Trade History, Portfolio and Wallets, and export your history as CSV.</li>
+    </ol>
+    <p class="note">Keyboard: <kbd>B</kbd> Buy · <kbd>S</kbd> Sell · <kbd>L</kbd> Limit · <kbd>M</kbd> Market · <kbd>R</kbd> Refresh · <kbd>T</kbd> Theme · <kbd>W</kbd> Walkthrough · <kbd>1</kbd>–<kbd>5</kbd> timeframes</p>
+    <p><button class="ghost" id="walkStart" style="background:var(--yellow);color:#111;border:0">Start trading — A$10,000 demo</button>
+    <button class="ghost" id="walkClose">Close</button></p>
+  </div>
+</div>
+
+<footer>
+  <b>Moelzy Exchange — Aussie demo template.</b> Simulated trading with A$10,000 virtual funds only — no real coins are bought or sold, no real money moves and no real wallet is connected. All prices in Australian dollars (A$). Prices: CoinGecko public API (AUD) when available, otherwise clearly labelled demo prices. Not financial advice. See README.md to customise the branding, coins and starting balance, and how to plug in a real backend later.
+</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const START=10000, KEY='moelzy_exchange_v1'; /* A$10,000 virtual AUD starting balance */
+const cur=()=>'aud';
+const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+/* Realistic AUD formatting: 2dp for large prices, more decimals for small coins */
+function priceFmt(v){if(v==null||isNaN(v))return '—';const d=v>=1000?2:v>=10?2:v>=1?3:v>=0.1?4:6;return 'A$'+Number(v).toLocaleString('en-AU',{minimumFractionDigits:d,maximumFractionDigits:d});}
+const fmt=priceFmt;
+const qtyFmt=v=>Number(v).toLocaleString('en-AU',{maximumFractionDigits:6});
+const money=v=>'A$'+Number(v).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const big=v=>v==null?'—':'A$'+Number(v).toLocaleString('en-AU',{maximumFractionDigits:0});
+const pctFmt=v=>(v>=0?'+':'')+Number(v).toFixed(2)+'%';
+
+let coins=[], side='buy', orderType='limit', selectedId='bitcoin', demoMode=false, filterMode='all';
+let timeframe='1h', candles=[], recentFeed=[];
+let watch=new Set(JSON.parse(localStorage.getItem('moelzy_watch')||'[]'));
+let acct=loadAcct();
+function loadAcct(){try{const a=JSON.parse(localStorage.getItem(KEY));if(a&&typeof a.cash==='number'&&a.positions&&Array.isArray(a.history)&&Array.isArray(a.orders))return a;}catch(e){}return {cash:START,positions:{},history:[],orders:[]};}
+function saveAcct(){localStorage.setItem(KEY,JSON.stringify(acct));}
+function position(id){return acct.positions[id]||{qty:0,avg:0};}
+function coinById(id){return coins.find(c=>c.id===id);}
+
+/* AUD demo fallback — illustrative prices in A$, used only when CoinGecko is unavailable. */
+const DEMO=[
+ ['bitcoin','Bitcoin','btc',73500,2.1,1430000000000,1850000000],['ethereum','Ethereum','eth',2280,3.4,274000000000,920000000],
+ ['solana','Solana','sol',92.5,-1.2,49000000000,2100000000],['tether','Tether','usdt',1.54,0.0,238000000000,45000000000],
+ ['ripple','XRP','xrp',1.22,1.5,72000000000,1800000000],['binancecoin','BNB','bnb',720,0.8,99000000000,850000000],
+ ['dogecoin','Dogecoin','doge',0.21,-2.0,31000000000,1200000000],['cardano','Cardano','ada',0.52,1.1,18500000000,420000000],
+ ['chainlink','Chainlink','link',35.2,4.0,22000000000,680000000],['avalanche-2','Avalanche','avax',16.8,2.6,7000000000,310000000],
+ ['polkadot','Polkadot','dot',3.85,-0.6,5800000000,190000000],['litecoin','Litecoin','ltc',162,1.8,12300000000,540000000],
+ ['uniswap','Uniswap','uni',8.9,2.2,5300000000,210000000],['near','NEAR Protocol','near',3.4,-1.4,4100000000,150000000],
+ ['morpho','Morpho','morpho',2.08,14.3,1500000000,42000000],['memecore','MemeCore','m',0.97,16.1,2200000000,68000000],
+ ['kaspa','Kaspa','kas',0.045,9.2,1100000000,38000000],['tron','TRON','trx',0.44,1.8,38000000000,950000000],
+ ['stellar','Stellar','xlm',0.38,2.9,12000000000,310000000],['shiba-inu','Shiba Inu','shib',0.000018,-1.1,10000000000,280000000],
+ ['hedera-hashgraph','Hedera','hbar',0.24,3.1,10000000000,340000000],['bitcoin-cash','Bitcoin Cash','bch',295,2.2,5800000000,260000000],
+ ['usd-coin','USD Coin','usdc',1.54,0.0,92000000000,12000000000]
+];
+/* AU-ALLOWED SPOT ONLY (Binance Australia, retail): spot trading only — no futures/perpetuals/
+   derivatives, no leverage. EXCLUDED: TSLAB (tokenised Tesla — not available to AU accounts),
+   ZETA (Binance Alpha only, not listed for AU trading), XMR Monero (delisted, not traded on Binance). */
+const ALLOWED_AU=['bitcoin','ethereum','solana','tether','usd-coin','ripple','binancecoin','dogecoin','cardano','chainlink','avalanche-2','polkadot','litecoin','uniswap','near','morpho','memecore','kaspa','tron','stellar','shiba-inu','hedera-hashgraph','bitcoin-cash'];
+function demoCoins(){return DEMO.map((d,i)=>{const base=d[3];const spark=[];let v=base*0.97;
+  for(let k=0;k<168;k++){v*=1+(Math.sin(k/9+i)*0.003+0.0009);spark.push(v);}spark.push(base);
+  return {id:d[0],name:d[1],symbol:d[2],image:'',market_cap_rank:i+1,current_price:base,
+    price_change_percentage_24h:d[4],market_cap:d[5],total_volume:d[6],sparkline_in_7d:{price:spark}};});}
+function seedRand(seed){let s=seed;return ()=>{s=(s*9301+49297)%233280;return s/233280;};}
+
+async function load(){
+  $('status').textContent='Loading A$ prices…';
+  try{
+    const m=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=aud&order=market_cap_desc&per_page=20&page=1&sparkline=true&price_change_percentage=24h')
+      .then(r=>{if(!r.ok)throw new Error('CoinGecko busy ('+r.status+')');return r.json();});
+    if(!Array.isArray(m)||!m.length) throw new Error('Empty price feed');
+    coins=m.filter(c=>ALLOWED_AU.includes(c.id)); demoMode=false;
+    $('feedBadge').textContent='Live · CoinGecko AUD';
+    $('status').textContent='● Live AUD • '+new Date().toLocaleTimeString('en-AU');
+  }catch(e){
+    coins=demoCoins(); demoMode=true;
+    $('feedBadge').textContent='Demo prices (AUD)';
+    $('status').textContent='● Demo A$ prices — live feed busy. Tap Refresh to retry live.';
+  }
+  if(!coinById(selectedId)&&coins[0]) selectedId=coins[0].id;
+  buildCandles(); checkLimitOrders(); render(); drawChart(); renderBook(); seedRecent();
+}
+function jitterDemo(){if(!demoMode)return;coins.forEach(c=>{c.current_price*=1+(Math.random()-0.48)*0.004;const s=c.sparkline_in_7d.price;s.push(c.current_price);s.shift();});buildCandles();checkLimitOrders();render();drawChart();renderBook();}
+
+/* ---- candlesticks: aggregate the 7d sparkline, then synthesise intraday candles per timeframe ---- */
+function buildCandles(){
+  const x=coinById(selectedId); if(!x||!x.sparkline_in_7d){candles=[];return;}
+  const pts=x.sparkline_in_7d.price;
+  const per={ '1m':1,'15m':2,'1h':4,'4h':8,'1d':14 }[timeframe]||4;
+  candles=[];
+  for(let i=0;i<pts.length;i+=per){
+    const slice=pts.slice(i,i+per); if(!slice.length)continue;
+    const o=slice[0], c=slice[slice.length-1], h=Math.max(...slice), l=Math.min(...slice);
+    candles.push({o,h,l,c,v:Math.abs(c-o)/o*1000000+Math.random()*50000});
+  }
+  candles=candles.slice(-42);
+}
+function drawChart(){
+  const x=coinById(selectedId); const cv=$('chart'); if(!x||!candles.length){return;}
+  const ctx=cv.getContext('2d'); const W=cv.width, H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const all=candles.flatMap(c=>[c.h,c.l]); let min=Math.min(...all), max=Math.max(...all); const pad=(max-min)*0.08||1; min-=pad; max+=pad;
+  const volMax=Math.max(...candles.map(c=>c.v));
+  const chartH=H*0.78, bw=W/candles.length;
+  // grid + price labels
+  ctx.strokeStyle='#232932'; ctx.fillStyle='#848e9c'; ctx.font='11px sans-serif'; ctx.lineWidth=1;
+  for(let g=0;g<4;g++){const y=chartH*g/3;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
+    ctx.fillText(priceFmt(max-(max-min)*g/3),6,y+12);}
+  candles.forEach((c,i)=>{
+    const cx=i*bw+bw/2, up=c.c>=c.o, col=up?'#0ecb81':'#f6465d';
+    const yO=chartH-((c.o-min)/(max-min))*chartH, yC=chartH-((c.c-min)/(max-min))*chartH;
+    const yH=chartH-((c.h-min)/(max-min))*chartH, yL=chartH-((c.l-min)/(max-min))*chartH;
+    ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=Math.max(1,bw*0.12);
+    ctx.beginPath(); ctx.moveTo(cx,yH); ctx.lineTo(cx,yL); ctx.stroke();
+    const top=Math.min(yO,yC), hgt=Math.max(2,Math.abs(yC-yO));
+    ctx.fillRect(cx-bw*0.32,top,bw*0.64,hgt);
+    // volume
+    ctx.globalAlpha=0.45; ctx.fillRect(cx-bw*0.32,chartH+6,bw*0.64,(c.v/volMax)*(H-chartH-14)); ctx.globalAlpha=1;
+  });
+  // last price line
+  const last=candles[candles.length-1], ly=chartH-((last.c-min)/(max-min))*chartH;
+  ctx.strokeStyle=last.c>=last.o?'#0ecb81':'#f6465d'; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(0,ly); ctx.lineTo(W,ly); ctx.stroke(); ctx.setLineDash([]);
+  const hi=Math.max(...candles.map(c=>c.h)), lo=Math.min(...candles.map(c=>c.l));
+  $('chartMeta').innerHTML='<span>O <b>'+priceFmt(candles[0].o)+'</b></span><span>H <b>'+priceFmt(hi)+'</b></span><span>L <b>'+priceFmt(lo)+'</b></span><span>C <b>'+priceFmt(last.c)+'</b></span><span>Chg <b class="'+((x.price_change_percentage_24h||0)>=0?'up':'down')+'">'+pctFmt(x.price_change_percentage_24h||0)+'</b></span>';
+  $('chartFoot').innerHTML='<span>Timeframe: <b>'+timeframe+'</b></span><span>Candles: <b>'+candles.length+'</b></span><span>Source: <b>'+(demoMode?'Demo A$ prices':'CoinGecko AUD')+'</b></span><span>Updated: <b>'+new Date().toLocaleTimeString('en-AU')+'</b></span>';
+}
+</script>
+<script>
+/* ---- markets / ticker ---- */
+function render(){
+  const q=$('q').value.toLowerCase();
+  let list=coins.filter(x=>(filterMode!=='watch'||watch.has(x.id))&&(x.name+' '+x.symbol).toLowerCase().includes(q));
+  if(filterMode==='top') list=[...list].sort((a,b)=>Math.abs(b.price_change_percentage_24h||0)-Math.abs(a.price_change_percentage_24h||0)).slice(0,8);
+  $('tbody').innerHTML=list.map((x,i)=>'<tr class="row'+(x.id===selectedId?' sel':'')+'" onclick="pick(\''+x.id+'\')">'
+    +'<td><button class="star '+(watch.has(x.id)?'on':'')+'" onclick="event.stopPropagation();toggleWatch(\''+x.id+'\')">★</button></td>'
+    +'<td><div class="coin"><span class="ic">'+esc(x.symbol.slice(0,1).toUpperCase())+'</span><div><div>'+esc(x.name)+'</div><div class="sym">'+esc(x.symbol)+'/AUD</div></div></div></td>'
+    +'<td class="num">'+priceFmt(x.current_price)+'</td>'
+    +'<td class="num '+((x.price_change_percentage_24h||0)>=0?'up':'down')+'">'+(x.price_change_percentage_24h==null?'—':pctFmt(x.price_change_percentage_24h))+'</td></tr>').join('')
+    ||'<tr><td colspan="4">No AU-allowed pairs match your search.</td></tr>';
+  $('miniTicks').innerHTML=coins.slice(0,8).map(x=>'<span class="mini" onclick="pick(\''+x.id+'\')"><b>'+esc(x.symbol.toUpperCase())+'/AUD</b>'+priceFmt(x.current_price)+' <span class="'+((x.price_change_percentage_24h||0)>=0?'up':'down')+'">'+pctFmt(x.price_change_percentage_24h||0)+'</span></span>').join('');
+  const x=coinById(selectedId);
+  if(x){
+    $('pairName').textContent=x.symbol.toUpperCase()+'/AUD';
+    $('pairPrice').textContent=priceFmt(x.current_price);
+    const chg=$('pairChg'); chg.textContent=pctFmt(x.price_change_percentage_24h||0); chg.className=(x.price_change_percentage_24h||0)>=0?'up':'down';
+    $('statChg').innerHTML='<span class="'+((x.price_change_percentage_24h||0)>=0?'up':'down')+'">'+pctFmt(x.price_change_percentage_24h||0)+'</span>';
+    const spark=x.sparkline_in_7d?x.sparkline_in_7d.price:[];
+    $('statHigh').textContent=spark.length?priceFmt(Math.max(...spark)):priceFmt(x.current_price*1.03);
+    $('statLow').textContent=spark.length?priceFmt(Math.min(...spark)):priceFmt(x.current_price*0.97);
+    $('statVol').textContent=x.total_volume?Number(x.total_volume).toLocaleString('en-AU',{maximumFractionDigits:0}):'—';
+    $('volSym').textContent=x.symbol.toUpperCase();
+    $('statMcap').textContent=big(x.market_cap);
+    $('bookPair').textContent=x.symbol.toUpperCase()+'/AUD';
+  }
+  renderAccount(); renderBottom(); updatePreview();
+}
+function toggleWatch(id){watch.has(id)?watch.delete(id):watch.add(id);localStorage.setItem('moelzy_watch',JSON.stringify([...watch]));render();}
+function pick(id){selectedId=id;buildCandles();render();drawChart();renderBook();seedRecent();
+  $('limitPrice').value=(coinById(id)||{}).current_price||'';updatePreview();}
+
+/* ---- order book (demo, depth bars) ---- */
+function renderBook(){
+  const x=coinById(selectedId); if(!x)return;
+  const p=x.current_price, rnd=seedRand(x.symbol.length*7919+Math.floor(Date.now()/15000));
+  const mk=(dir)=>{let rows=[],cum=0;for(let i=0;i<8;i++){const px=p*(1+dir*(0.0004+i*0.0009+rnd()*0.0004));const amt=(0.02+rnd()*1.8)*(p>1000?1:10);cum+=amt*px;rows.push({px,amt,total:cum});}return rows;};
+  const asks=mk(1).reverse(), bids=mk(-1);
+  const maxT=Math.max(asks[asks.length-1].total,bids[bids.length-1].total);
+  $('asks').innerHTML=asks.map(r=>'<div class="book-row"><span class="depth" style="width:'+(r.total/maxT*100).toFixed(1)+'%"></span><span class="p">'+priceFmt(r.px)+'</span><span style="text-align:right">'+qtyFmt(r.amt)+'</span><span style="text-align:right">'+money(r.total)+'</span></div>').join('');
+  $('bids').innerHTML=bids.map(r=>'<div class="book-row bid"><span class="depth" style="width:'+(r.total/maxT*100).toFixed(1)+'%"></span><span class="p">'+priceFmt(r.px)+'</span><span style="text-align:right">'+qtyFmt(r.amt)+'</span><span style="text-align:right">'+money(r.total)+'</span></div>').join('');
+  const mid=(asks[asks.length-1].px+bids[0].px)/2;
+  $('spreadPrice').innerHTML=priceFmt(mid)+' <span class="'+((x.price_change_percentage_24h||0)>=0?'up':'down')+'">'+pctFmt(x.price_change_percentage_24h||0)+'</span>';
+  $('spreadVal').textContent='Spread '+priceFmt(asks[asks.length-1].px-bids[0].px);
+}
+/* ---- recent trades feed (demo) ---- */
+function seedRecent(){recentFeed=[];for(let i=0;i<10;i++)pushRecent(true);}
+function pushRecent(initial){
+  const x=coinById(selectedId); if(!x)return;
+  const px=x.current_price*(1+(Math.random()-0.5)*0.002);
+  recentFeed.unshift({px,amt:Math.random()*0.9+0.01,side:Math.random()>0.5?'BUY':'SELL',t:Date.now()-(initial?Math.random()*60000:0)});
+  recentFeed=recentFeed.slice(0,12);
+  $('recentTrades').innerHTML=recentFeed.map(r=>'<tr><td class="'+(r.side==='BUY'?'up':'down')+'">'+priceFmt(r.px)+'</td><td class="num">'+qtyFmt(r.amt)+'</td><td class="num">'+new Date(r.t).toLocaleTimeString('en-AU')+'</td></tr>').join('');
+}
+
+/* ---- trading: market + limit, spot only, no leverage ---- */
+function setSide(s){side=s;$('tabBuy').className=s==='buy'?'buy-on':'';$('tabSell').className=s==='sell'?'sell-on':'';updatePreview();}
+function setType(t){orderType=t;$('typeLimit').className=t==='limit'?'on':'';$('typeMarket').className=t==='market'?'on':'';$('limitField').style.display=t==='limit'?'block':'none';updatePreview();}
+function coinName(){const x=coinById($('tAmt').dataset.coin||selectedId);return x?x.name:'';}
+function execPrice(){const x=coinById(selectedId);if(!x)return 0;return orderType==='limit'?(parseFloat($('limitPrice').value)||x.current_price):x.current_price;}
+function amounts(){
+  const x=coinById(selectedId); if(!x)return null;
+  const qty=parseFloat($('tAmt').value), fiat=parseFloat($('fiatAmt').value), px=execPrice();
+  if(qty>0) return {qty,total:qty*px,px};
+  if(fiat>0) return {qty:fiat/px,total:fiat,px};
+  return null;
+}
+function updatePreview(){
+  const x=coinById(selectedId); if(!x)return;
+  $('amtSym').textContent=x.symbol.toUpperCase(); $('fiatSym').textContent='AUD';
+  const b=$('tradeBtn'); b.textContent=(side==='buy'?'Buy ':'Sell ')+x.symbol.toUpperCase(); b.className='cta'+(side==='sell'?' sell':'');
+  const pos=position(x.id);
+  $('availLine').textContent=side==='buy'?'Available: '+money(acct.cash)+' AUD':'Available: '+qtyFmt(pos.qty)+' '+x.symbol.toUpperCase()+' ('+money(pos.qty*x.current_price)+')';
+  if(orderType==='limit'&&!$('limitPrice').value) $('limitPrice').value=x.current_price.toFixed(x.current_price<10?4:2);
+  const a=amounts();
+  $('preview').textContent=!a?'Price now: '+priceFmt(x.current_price)+'. Enter an amount or a total in AUD to preview the order.'
+    :(orderType==='limit'?'Limit order: ':'Market order: ')+(side==='buy'?'buy ':'sell ')+qtyFmt(a.qty)+' '+x.symbol.toUpperCase()+' at '+priceFmt(a.px)+' each — total '+money(a.total)+'.';
+}
+function showMsg(t,err){const m=$('tradeMsg');m.textContent=t;m.className='msg'+(err?' err':'');m.style.display='block';}
+function recordTrade(side_,x,qty,px,total,kind){
+  acct.history.unshift({t:Date.now(),side:side_,id:x.id,name:x.name,sym:x.symbol,qty,price:px,total,kind:kind||orderType.toUpperCase()});
+  acct.history=acct.history.slice(0,100);
+}
+function doTrade(){
+  const x=coinById(selectedId); const a=amounts();
+  if(!x||!a||!(a.qty>0)){showMsg('Enter an amount greater than zero first.',true);return;}
+  if(orderType==='limit'){
+    if(side==='buy'&&a.total>acct.cash){showMsg('Not enough virtual AUD — you have '+money(acct.cash)+' available.',true);return;}
+    if(side==='sell'&&a.qty>position(x.id).qty+1e-12){showMsg('You only hold '+qtyFmt(position(x.id).qty)+' '+x.symbol.toUpperCase()+'.',true);return;}
+    acct.orders.unshift({id:Date.now(),coin:x.id,name:x.name,sym:x.symbol,side:side.toUpperCase(),qty:a.qty,price:a.px,total:a.total,t:Date.now()});
+    saveAcct(); showMsg('Limit order placed: '+side.toUpperCase()+' '+qtyFmt(a.qty)+' '+x.symbol.toUpperCase()+' @ '+priceFmt(a.px)+' (demo — fills when the price reaches it).');
+    $('tAmt').value='';$('fiatAmt').value='';render();return;
+  }
+  const px=x.current_price, pos=position(x.id);
+  if(side==='buy'){
+    if(a.total>acct.cash){showMsg('Not enough virtual AUD — you have '+money(acct.cash)+' available.',true);return;}
+    const nq=pos.qty+a.qty;
+    acct.positions[x.id]={qty:nq,avg:nq?((pos.avg*pos.qty)+(px*a.qty))/nq:0};
+    acct.cash-=a.total; recordTrade('BUY',x,a.qty,px,a.total,'MARKET');
+    showMsg('Demo buy done: '+qtyFmt(a.qty)+' '+x.symbol.toUpperCase()+' for '+money(a.total)+'.');
+  }else{
+    if(a.qty>pos.qty+1e-12){showMsg('You only hold '+qtyFmt(pos.qty)+' '+x.symbol.toUpperCase()+' — reduce the amount.',true);return;}
+    const left=pos.qty-a.qty;
+    if(left<1e-9) delete acct.positions[x.id]; else acct.positions[x.id]={qty:left,avg:pos.avg};
+    acct.cash+=a.total; recordTrade('SELL',x,a.qty,px,a.total,'MARKET');
+    showMsg('Demo sell done: '+qtyFmt(a.qty)+' '+x.symbol.toUpperCase()+' for '+money(a.total)+'.');
+  }
+  saveAcct(); $('tAmt').value='';$('fiatAmt').value='';render();
+}
+function checkLimitOrders(){
+  if(!acct.orders.length)return;
+  let filled=false;
+  acct.orders=acct.orders.filter(o=>{
+    const x=coinById(o.coin); if(!x)return true;
+    const hit=(o.side==='BUY'&&x.current_price<=o.price)||(o.side==='SELL'&&x.current_price>=o.price);
+    if(!hit)return true;
+    filled=true; const pos=position(o.coin);
+    if(o.side==='BUY'){
+      if(o.total>acct.cash)return true;
+      const nq=pos.qty+o.qty; acct.positions[o.coin]={qty:nq,avg:nq?((pos.avg*pos.qty)+(o.price*o.qty))/nq:0}; acct.cash-=o.total;
+    }else{
+      if(o.qty>pos.qty+1e-12)return true;
+      const left=pos.qty-o.qty; if(left<1e-9)delete acct.positions[o.coin]; else acct.positions[o.coin]={qty:left,avg:pos.avg}; acct.cash+=o.total;
+    }
+    recordTrade(o.side,x,o.qty,o.price,o.total,'LIMIT'); return false;
+  });
+  if(filled){saveAcct();showMsg('A limit order filled at its target price (demo).');}
+}
+function cancelOrder(id){acct.orders=acct.orders.filter(o=>o.id!==id);saveAcct();render();}
+
+/* ---- account / bottom tabs ---- */
+let bottomTab='orders';
+function renderAccount(){
+  let holdTotal=0;
+  Object.entries(acct.positions).forEach(([id,pos])=>{const x=coinById(id);if(x&&pos.qty>0)holdTotal+=x.current_price*pos.qty;});
+  const total=acct.cash+holdTotal, pnl=total-START;
+  $('balanceBtn').textContent='Balance: '+money(total)+' AUD';
+  $('openCount').textContent='('+acct.orders.length+')';
+}
+function renderBottom(){
+  const el=$('bottomBody');
+  if(bottomTab==='orders'){
+    el.innerHTML=acct.orders.length?'<table><thead><tr><th>Pair</th><th>Side</th><th>Type</th><th class="num">Price</th><th class="num">Amount</th><th class="num">Total</th><th></th></tr></thead><tbody>'
+      +acct.orders.map(o=>'<tr><td>'+esc(o.sym.toUpperCase())+'/AUD</td><td><span class="pill '+(o.side==='BUY'?'buy':'sell')+'">'+o.side+'</span></td><td><span class="pill limit">LIMIT</span></td><td class="num">'+priceFmt(o.price)+'</td><td class="num">'+qtyFmt(o.qty)+'</td><td class="num">'+money(o.total)+'</td><td><button class="ghost" onclick="cancelOrder('+o.id+')">Cancel</button></td></tr>').join('')+'</tbody></table>'
+      :'<p class="note">No open orders. Place a limit order above and it will appear here until the price reaches it.</p>';
+  }else if(bottomTab==='history'){
+    el.innerHTML='<p><button class="ghost" onclick="downloadCSV()">Download history (.csv)</button></p>'+(acct.history.length?'<div style="overflow:auto;max-height:260px"><table><thead><tr><th>Time</th><th>Type</th><th>Pair</th><th class="num">Amount</th><th class="num">Price</th><th class="num">Total</th></tr></thead><tbody>'
+      +acct.history.map(h=>'<tr><td>'+new Date(h.t).toLocaleString('en-AU')+'</td><td><span class="pill '+(h.side==='BUY'?'buy':'sell')+'">'+h.side+'</span> <span class="pill limit">'+esc(h.kind||'')+'</span></td><td>'+esc(h.sym.toUpperCase())+'/AUD</td><td class="num">'+qtyFmt(h.qty)+'</td><td class="num">'+priceFmt(h.price)+'</td><td class="num">'+money(h.total)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No orders yet.</p>');
+  }else if(bottomTab==='trades'){
+    el.innerHTML=acct.history.length?'<div style="overflow:auto;max-height:260px"><table><thead><tr><th>Time</th><th>Type</th><th>Pair</th><th class="num">Amount</th><th class="num">Price</th><th class="num">Total</th></tr></thead><tbody>'
+      +acct.history.map(h=>'<tr><td>'+new Date(h.t).toLocaleString('en-AU')+'</td><td class="'+(h.side==='BUY'?'up':'down')+'"><b>'+h.side+'</b></td><td>'+esc(h.name)+' <span class="sym">'+esc(h.sym)+'/AUD</span></td><td class="num">'+qtyFmt(h.qty)+'</td><td class="num">'+priceFmt(h.price)+'</td><td class="num">'+money(h.total)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No demo trades yet — make your first buy above.</p>';
+  }else if(bottomTab==='portfolio'){
+    let holdTotal=0,costTotal=0;
+    const rows=Object.entries(acct.positions).map(([id,pos])=>{const x=coinById(id);if(!x||pos.qty<=0)return '';const v=x.current_price*pos.qty,cost=pos.avg*pos.qty,pnl=v-cost;holdTotal+=v;costTotal+=cost;
+      return '<div class="hold"><span><b>'+esc(x.name)+'</b> <span class="sym">'+esc(x.symbol)+'/AUD</span><br><span class="note">'+qtyFmt(pos.qty)+' coins • avg '+priceFmt(pos.avg)+' • now '+priceFmt(x.current_price)+'</span></span><span style="text-align:right"><b>'+money(v)+'</b><br><span class="'+(pnl>=0?'up':'down')+'">'+(pnl>=0?'+':'')+money(pnl)+'</span></span></div>';}).join('');
+    const total=acct.cash+holdTotal,pnl=total-START;
+    el.innerHTML='<p>Cash: <b>'+money(acct.cash)+'</b> &nbsp;•&nbsp; Holdings: <b>'+money(holdTotal)+'</b> &nbsp;•&nbsp; Total: <b>'+money(total)+'</b> &nbsp;•&nbsp; P/L: <b class="'+(pnl>=0?'up':'down')+'">'+(pnl>=0?'+':'')+money(pnl)+' ('+((pnl/START)*100).toFixed(2)+'%)</b> &nbsp;•&nbsp; Started: <b>A$10,000.00</b></p>'
+      +(rows||'<p class="note">No holdings yet — buy a coin above to start.</p>');
+  }else if(bottomTab==='wallets'){
+    const rows=Object.entries(acct.positions).map(([id,pos])=>{const x=coinById(id);if(!x)return '';return '<div class="hold"><span><b>'+esc(x.symbol.toUpperCase())+' Wallet</b><br><span class="wallet-addr">demo-'+esc(x.symbol)+'-1Moelzy'+esc(x.symbol.toUpperCase())+'0000000000000000000000 — NOT A REAL ADDRESS</span></span><span style="text-align:right"><b>'+qtyFmt(pos.qty)+' '+esc(x.symbol.toUpperCase())+'</b><br><span class="note">'+money(pos.qty*x.current_price)+'</span></span></div>';}).join('');
+    el.innerHTML='<p class="note">Demo wallets only — do not send real crypto to these addresses. AUD cash wallet: <b>'+money(acct.cash)+'</b></p>'
+      +'<p><button class="ghost" onclick="demoDeposit()">+ Demo deposit A$1,000</button> <button class="ghost" onclick="demoWithdraw()">− Demo withdraw A$500</button> <button class="ghost" onclick="resetAccount()">Reset A$10,000</button></p>'
+      +(rows||'<p class="note">No coin wallets with a balance yet.</p>');
+  }
+}
+function downloadCSV(){
+  const rows=[['time','side','type','pair','amount','price_aud','total_aud']].concat(acct.history.map(h=>[new Date(h.t).toISOString(),h.side,h.kind||'',h.sym.toUpperCase()+'/AUD',h.qty,h.price,h.total]));
+  const blob=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moelzy-demo-trades.csv';a.click();
+}
+function demoDeposit(){acct.cash+=1000;saveAcct();render();showMsg('Demo deposit: A$1,000.00 virtual cash added.');}
+function demoWithdraw(){if(acct.cash<500){showMsg('Not enough virtual cash to withdraw A$500.',true);return;}acct.cash-=500;saveAcct();render();showMsg('Demo withdrawal: A$500.00 virtual cash removed.');}
+function resetAccount(){if(!confirm('Reset your demo account back to A$10,000.00 and clear all demo trades, holdings and orders?'))return;acct={cash:START,positions:{},history:[],orders:[]};saveAcct();render();showMsg('Demo account reset to A$10,000.00.');}
+
+/* ---- events ---- */
+$('tabBuy').onclick=()=>setSide('buy');
+$('tabSell').onclick=()=>setSide('sell');
+$('typeLimit').onclick=()=>setType('limit');
+$('typeMarket').onclick=()=>setType('market');
+$('tradeBtn').onclick=doTrade;
+$('tAmt').oninput=()=>{$('fiatAmt').value='';updatePreview();};
+$('fiatAmt').oninput=()=>{$('tAmt').value='';updatePreview();};
+$('limitPrice').oninput=updatePreview;
+$('pctSlider').oninput=e=>setPct(+e.target.value);
+document.querySelectorAll('.slider-row button').forEach(b=>b.onclick=()=>setPct(+b.dataset.pct));
+function setPct(p){
+  const x=coinById(selectedId); if(!x)return;
+  document.querySelectorAll('.slider-row button').forEach(b=>b.classList.toggle('on',+b.dataset.pct===p));
+  $('pctSlider').value=p;
+  if(side==='buy'){const total=acct.cash*p/100;$('fiatAmt').value=total.toFixed(2);$('tAmt').value='';}
+  else{const pos=position(x.id);$('tAmt').value=(pos.qty*p/100).toFixed(6);$('fiatAmt').value='';}
+  updatePreview();
+}
+$('q').oninput=render;
+$('refreshBtn').onclick=load;
+$('balanceBtn').onclick=()=>{bottomTab='portfolio';document.querySelectorAll('#bottomTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='portfolio'));renderBottom();};
+$('cur').onchange=()=>load();
+$('watchBtn').onclick=()=>{filterMode='watch';setFilterButtons();render();};
+$('topBtn').onclick=()=>{filterMode='top';setFilterButtons();render();};
+$('allBtn').onclick=()=>{filterMode='all';setFilterButtons();render();};
+function setFilterButtons(){$('watchBtn').classList.toggle('on',filterMode==='watch');$('topBtn').classList.toggle('on',filterMode==='top');$('allBtn').classList.toggle('on',filterMode==='all');}
+document.querySelectorAll('#tfBar button').forEach(b=>b.onclick=()=>{timeframe=b.dataset.tf;document.querySelectorAll('#tfBar button').forEach(x=>x.classList.toggle('on',x===b));buildCandles();drawChart();});
+document.querySelectorAll('#bottomTabs button').forEach(b=>b.onclick=()=>{bottomTab=b.dataset.tab;document.querySelectorAll('#bottomTabs button').forEach(x=>x.classList.toggle('on',x===b));renderBottom();});
+window.pick=pick; window.toggleWatch=toggleWatch; window.cancelOrder=cancelOrder; window.downloadCSV=downloadCSV; window.demoDeposit=demoDeposit; window.demoWithdraw=demoWithdraw; window.resetAccount=resetAccount;
+
+setType('limit'); setSide('buy');
+load();
+setInterval(load,60000);
+setInterval(()=>{jitterDemo();pushRecent();renderBook();},4000);
+</script>
+
+<script>
+/* ---- polish: theme, walkthrough, keyboard shortcuts ---- */
+(function(){
+  const root=document.documentElement;
+  try{const saved=localStorage.getItem('moelzy_theme');if(saved)root.setAttribute('data-theme',saved);}catch(e){}
+  const themeBtn=document.getElementById('themeBtn');
+  if(themeBtn)themeBtn.onclick=()=>{const next=root.getAttribute('data-theme')==='light'?'dark':'light';root.setAttribute('data-theme',next);try{localStorage.setItem('moelzy_theme',next);}catch(e){}};
+  const modal=document.getElementById('walkModal');
+  const openWalk=()=>{if(modal)modal.classList.add('open');};
+  const closeWalk=()=>{if(modal)modal.classList.remove('open');};
+  const wb=document.getElementById('walkBtn'); if(wb)wb.onclick=openWalk;
+  const wc=document.getElementById('walkClose'); if(wc)wc.onclick=closeWalk;
+  const ws=document.getElementById('walkStart'); if(ws)ws.onclick=()=>{closeWalk();const el=document.getElementById('tAmt');if(el)el.focus();};
+  if(modal)modal.addEventListener('click',e=>{if(e.target===modal)closeWalk();});
+  try{if(!localStorage.getItem('moelzy_walk_seen')){openWalk();localStorage.setItem('moelzy_walk_seen','1');}}catch(e){}
+  document.addEventListener('keydown',e=>{
+    if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA'))return;
+    const k=e.key.toLowerCase();
+    if(k==='b')setSide('buy'); else if(k==='s')setSide('sell');
+    else if(k==='l')setType('limit'); else if(k==='m')setType('market');
+    else if(k==='r')load(); else if(k==='t'){if(themeBtn)themeBtn.click();}
+    else if(k==='w')openWalk(); else if(k==='escape')closeWalk();
+    else if(['1','2','3','4','5'].includes(k)){const btns=document.querySelectorAll('#tfBar button');const b=btns[+k-1];if(b)b.click();}
+  });
+})();
+</script>
+</body>
+</html>
